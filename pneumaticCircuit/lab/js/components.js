@@ -34,7 +34,7 @@ export function buildBench(scene) {
   return g;
 }
 
-// ---------- Compressor (Janatics silent compressor) ----------
+// ---------- Compressor (silent compressor, no brand name) ----------
 // Spec plate drawn on a canvas, wrapped round the front of the motor
 function specLabel() {
   const c = document.createElement('canvas');
@@ -62,19 +62,6 @@ function specLabel() {
   t.anisotropy = 4;
   return t;
 }
-function brandLabel() {
-  const c = document.createElement('canvas');
-  c.width = 256; c.height = 64;
-  const x = c.getContext('2d');
-  x.fillStyle = '#16181b'; x.fillRect(0, 0, 256, 64);
-  x.fillStyle = '#1e88e5'; x.font = '800 40px Arial, sans-serif';
-  x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillText('JANATICS', 128, 34);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
 export function buildCompressor() {
   const g = new THREE.Group();
   g.position.set(-62, 0, 12);
@@ -91,11 +78,6 @@ export function buildCompressor() {
     .map(([r, y]) => new THREE.Vector2(r, y));
   g.add(mesh(new THREE.LatheGeometry(prof, 64), tankMat));
   g.add(cyl(TR + 0.12, 0.5, tankMat, 0, (TB + TT) / 2, 0, 64)); // weld seam
-  // Brand plate on the front of the tank
-  const brand = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.2), new THREE.MeshStandardMaterial({ map: brandLabel(), roughness: 0.6 }));
-  brand.position.set(0, TT - 3.6, TR + 0.08);
-  brand.rotation.x = -0.12;
-  g.add(brand);
   // Tank drain
   g.add(cyl(0.45, 1.4, M.brass, 3, TT + 0.6, 9, 12));
   g.add(box(1.6, 0.35, 0.35, M.brass, 3, TT + 1.2, 9));

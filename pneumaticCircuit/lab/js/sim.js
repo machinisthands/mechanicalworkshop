@@ -147,6 +147,12 @@ export class Sim {
     // Exhaust ഇവന്റുകൾ (പ്രഷർ പെട്ടെന്ന് പോയാൽ "ശ്ശ്" ശബ്ദം)
     for (const v of this.vents) {
       if (v.type !== 'exhaust') continue;
+      // A 5/2 port with no tube (plugged, as on a single acting cylinder) holds almost no air:
+      // nothing is seen or heard there, only the side that is connected lets air out
+      if (v.where === 3 || v.where === 5) {
+        const vp = this.app.ports.find((p) => p.id === v.node);
+        if (vp && !vp.tube) continue;
+      }
       const before = this.prevP.get(v.node) || 0;
       if (before > 0.3 && this.p(v.node) < 0.05) this.events.push({ type: 'exhaust', where: v.where, p: before });
     }
