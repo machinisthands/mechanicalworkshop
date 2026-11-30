@@ -117,12 +117,14 @@ function resize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
+// Start / ⌂ view: stand a little further back so the whole trainer, compressor included, is in view
+const VIEW_MARGIN = 1.35;
 function overviewView() {
   const portrait = camera.aspect < 0.9;
   const W = portrait ? 125 : 205, H = 85;
   const target = new THREE.Vector3(portrait ? 14 : 8, 28, 0);
   const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const dist = Math.max(H / 2 / t, W / 2 / (t * camera.aspect)) * 1.02;
+  const dist = Math.max(H / 2 / t, W / 2 / (t * camera.aspect)) * VIEW_MARGIN;
   const pos = target.clone().addScaledVector(new THREE.Vector3(0, 0.3, 1).normalize(), dist);
   return { pos, target };
 }
@@ -132,7 +134,7 @@ function fitCamera() {
   const W = portrait ? 125 : 205, H = 85;
   TARGET.set(portrait ? 14 : 8, 28, 0);
   const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const dist = Math.max(H / 2 / t, W / 2 / (t * camera.aspect)) * 1.02;
+  const dist = Math.max(H / 2 / t, W / 2 / (t * camera.aspect)) * VIEW_MARGIN;
   const dir = new THREE.Vector3(0, 0.3, 1).normalize();
   camera.position.copy(TARGET).addScaledVector(dir, dist);
   controls.target.copy(TARGET);
