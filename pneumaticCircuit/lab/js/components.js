@@ -164,9 +164,15 @@ export function buildCompressor() {
   g.add(cyl(0.7, 5.6, M.alu, -8.4, TT + 2.8, VZ - 1, 6)); // riser from tank (hex fitting)
   g.add(box(2, 2, 2, M.alu, -8.4, VY, VZ - 1));
   g.add(cylX(0.75, 4.4, M.alu, -11.6, VY, VZ - 1, 16)); // ball valve body
-  const handle = box(3.4, 0.5, 0.9, M.red, -11.6, VY + 1.1, VZ - 1);
-  handle.rotation.z = 0.15;
+  // Ball valve handle: tap to open/close. In line with the pipe = open, across it = closed.
+  const handle = new THREE.Group();
+  handle.position.set(-11.6, VY + 1.1, VZ - 1);
+  const grip = box(3.4, 0.5, 0.9, M.red, 1.2, 0, 0);
+  handle.add(grip);
+  handle.add(cyl(0.35, 0.9, M.alu, 0, -0.5, 0, 10));
   g.add(handle);
+  pickable(grip, { kind: 'control', action: 'ball', comp: 'compressor' });
+  let handleA = 0;
   g.add(cylX(0.55, 1.6, M.brass, -14.4, VY, VZ - 1, 12));
   // Filter-regulator: knob, body, bowl
   const FX = -16;
@@ -197,6 +203,9 @@ export function buildCompressor() {
     pump.position.x = sim.motorOn ? Math.sin(t * 90) * 0.04 : 0;
     pump.position.y = sim.motorOn ? Math.cos(t * 77) * 0.04 : 0;
     gauge.set(shown);
+    const target = sim.ballOpen ? 0 : -Math.PI / 2;
+    handleA += (target - handleA) * Math.min(1, dt * 10);
+    handle.rotation.y = handleA;
   };
   return comp;
 }
@@ -579,6 +588,8 @@ export function buildCylinder() {
   breather.add(bz(0.45, 0.25, new THREE.MeshStandardMaterial({ color: 0xa47a3c, metalness: 0.6, roughness: 0.75 }), 0.45, 20));
   breather.visible = false;
   g.add(breather);
+  // where the air leaves the breather (single acting, while the piston moves out)
+  comp.breatherWorld = (out) => g.localToWorld(out.set(16.5, -0.6, 3.0));
   comp.setType = (type) => {
     breather.visible = type === 'single';
     comp.ports.find((p) => p.id === 'Y.B').setEnabled(type !== 'single');

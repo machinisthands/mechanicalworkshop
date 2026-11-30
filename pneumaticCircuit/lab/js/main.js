@@ -485,6 +485,12 @@ function togglePower() {
   ui.toast(sim.power ? tr('toastCompOn') : tr('toastCompOff'));
   refreshPanel();
 }
+function toggleBall() {
+  sim.ballOpen = !sim.ballOpen;
+  sound.click();
+  ui.toast(sim.ballOpen ? tr('toastBallOpen') : tr('toastBallClose'));
+  refreshPanel();
+}
 function toggleSlide() {
   sim.svOpen = !sim.svOpen;
   sound.click();
@@ -581,7 +587,7 @@ renderer.domElement.addEventListener('pointerleave', () => ui.showTooltip(null))
 function tooltipFor(pick) {
   if (!pick) return null;
   if (pick.kind === 'port') return pick.port.desc + (pick.port.tube ? tr('ttHasTube') : '');
-  if (pick.kind === 'control') return (pick.action === 'regulator' ? tr(C.frl.knobUp ? 'ttRegUp' : 'ttRegDown') : tr({ power: 'ttPower', mains: 'ttMains', slide: 'ttSlide', lever: 'ttLever', drain: 'ttDrain' }[pick.action]));
+  if (pick.kind === 'control') return (pick.action === 'regulator' ? tr(C.frl.knobUp ? 'ttRegUp' : 'ttRegDown') : tr({ power: 'ttPower', mains: 'ttMains', slide: 'ttSlide', ball: 'ttBall', lever: 'ttLever', drain: 'ttDrain' }[pick.action]));
   if (pick.kind === 'comp') return info(infoKey(pick.key))?.title;
   if (pick.kind === 'tube') return tr('ttTube', { size: pick.tube.size });
   if (pick.kind === 'freeEnd') return tr('ttFree');
@@ -613,6 +619,7 @@ function handleClick(x, y) {
   if (state.mode !== 'idle' && pick && pick.kind === 'control') {
     if (pick.action === 'mains') toggleMains();
     else if (pick.action === 'slide') toggleSlide();
+    else if (pick.action === 'ball') toggleBall();
     else if (pick.action === 'lever') setLever(sim.lever ? 0 : 1);
     else if (pick.action === 'regulator') { C.frl.knobUp = !C.frl.knobUp; sound.click(); }
     return;
@@ -641,6 +648,7 @@ function handleClick(x, y) {
       if (pick.action === 'mains') { toggleMains(); break; }
       if (pick.action === 'power') togglePower();
       else if (pick.action === 'slide') toggleSlide();
+      else if (pick.action === 'ball') toggleBall();
       else if (pick.action === 'lever') setLever(sim.lever ? 0 : 1);
       if (pick.action === 'regulator') {
         C.frl.knobUp = !C.frl.knobUp;
@@ -766,6 +774,7 @@ const spray = new DrainSpray(scene);
 const puffs = new AirPuffs(scene);
 const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
 const DOWN = new THREE.Vector3(0, -1, 0);
+const OUT_Z = new THREE.Vector3(0, 0, 1);
 function exhaustWorld(where, out) {
   // With the silencer fitted the air leaves at its tip; without it, straight out of the valve's hole
   const p = sim.silencer[where] ? C.valve.exhaustPos[where] : C.valve.portPos[where];
@@ -801,6 +810,8 @@ function loop() {
     const pp = sim.p(v.node);
     puffs.stream(dt, v.port.id, v.port.tip(_v1), v.port.worldNormal(_v2), pp, 25, 1.6, 0.3);
   }
+  // Single acting cylinder: air pushed out through the breather filter while the piston moves out
+  if (sim.breatherFlow > 0.01) puffs.stream(dt, 'breather', C.cylinder.breatherWorld(_v1), OUT_Z, Math.min(1, sim.breatherFlow), 14, 0.8, 0.22);
   puffs.update(dt);
   if (fly) {
     fly.t += dt;
@@ -828,6 +839,7 @@ function loop() {
     const sil = v.where === 'slide' || sim.silencer[v.where];
     hiss += sim.p(v.node) * (sil ? 0.25 : 0.9);
   }
+  hiss += (sim.breatherFlow || 0) * 0.3;
   sound.hiss(hiss);
   for (const ev of sim.events) {
     if (ev.type === 'cutOut') sound.puff(0.7, false, 0.7);

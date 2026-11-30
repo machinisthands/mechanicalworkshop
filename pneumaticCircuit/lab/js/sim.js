@@ -25,6 +25,7 @@ export class Sim {
     this.tankP = 0;
     this.regSet = 3.0;
     this.svOpen = false;
+    this.ballOpen = true;      // ball valve after the tank (red handle): closed = no air leaves the tank
     this.lever = 0;            // 0: 1→2, 4→5   1: 1→4, 2→3
     this.silencer = { 3: true, 5: true };
     this.cylType = 'double';   // 'double' or 'single' (spring return, rear port only)
@@ -78,7 +79,7 @@ export class Sim {
     const gP = new Map();
     const src = new Set();
     const rc = uf.find('C.out');
-    gP.set(rc, this.tankP); src.add(rc);
+    if (this.ballOpen) { gP.set(rc, this.tankP); src.add(rc); }
     const rin = uf.find('F.in'), rout = uf.find('F.out');
     if (rout !== rin) {
       const pin = gP.get(rin) || 0;
@@ -166,6 +167,8 @@ export class Sim {
     this.cylPos = Math.min(1, Math.max(0, this.cylPos + v * dt));
     const moved = Math.abs(this.cylPos - old);
     this.cylVel = moved / dt;
+    // Single acting: as the piston moves out, the air in front of it leaves through the breather filter
+    this.breatherFlow = this.cylType === 'single' && this.cylPos > old ? this.cylVel : 0;
     const driveP = v > 0 ? Pa : Pb;
     const driveRoot = this.uf.find(v > 0 ? 'CAP' : 'ROD');
     let consume = 0;
