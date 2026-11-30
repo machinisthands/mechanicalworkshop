@@ -15,9 +15,9 @@
   --code: #111012;        /* code blocks, 3D viewer base */
   --line: #36313A;        /* borders, dividers */
   --line-strong: #6B5A63; /* focus / selected border */
-  --heading: #F3F1EE;     /* headings – warm white */
-  --text: #D3D0CB;        /* body text – light steel */
-  --muted: #A3A097;       /* metadata */
+  --heading: #FFFFFF;     /* headings – white */
+  --text: #F7F7F7;        /* body text – near white, easy to read for long */
+  --muted: #D4D4D4;       /* metadata */
   --copper: #B9805F;      /* labels, accents */
   --copper-light: #D9A383;/* links on dark */
   --brand: #E4007F;       /* magenta */
@@ -41,9 +41,9 @@
     --code: #E7E2DC;
     --line: #DDD6CF;
     --line-strong: #B5A398;
-    --heading: #1A191B;
-    --text: #35322F;
-    --muted: #67625B;
+    --heading: #000000;
+    --text: #111111;
+    --muted: #3D3D3D;
     --copper: #94593B;
     --copper-light: #8A5236;
     --header-bg: rgba(255, 255, 255, .94);
