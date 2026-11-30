@@ -124,7 +124,7 @@
 <!-- millpage-main -->
 <section class="wrap" aria-labelledby="ops-h">
 <h2 id="ops-h">Tool &amp; Machining Sequence</h2>
-<p>This job uses one tool only. T1 mills round the profile, 0.25 mm deeper on each pass, until the step is 1 mm deep.</p>
+<p>This job uses one tool only. T1 mills around the profile, 0.25 mm deeper on each pass, until the step is 1 mm deep.</p>
 <ol class="ops">
 <li><h3>01. Profile Milling with a Sub Program</h3><p>Tool: T1 – Ø10 end mill, 4 flutes, coated (<code>T1 M06</code>)<br>Work zero G54, no cutter radius compensation (G40), absolute (G90), mm (G21)<br>Spindle: M03 S1500<br>Coolant ON: M08<br>Sub program N1 run four times: M97 P1 L4<br>Each pass 0.25 mm deeper (G91 G01 Z-0.25) – 1 mm in all<br>Cutter radius compensation left: G41 D01, off again with G40<br>Feed: F300</p></li>
 </ol>
@@ -143,7 +143,7 @@
 <h2 id="codes-h">G &amp; M Codes</h2>
 <p class="notes-lead">The codes for this machine.</p>
 <h3>Preparatory functions (G codes)</h3>
-<dl class="codes"><dt>G00</dt><dd>Rapid positioning</dd><dt>G01</dt><dd>Linear interpolation</dd><dt>G02</dt><dd>Circular interpolation, clockwise (CW)</dd><dt>G03</dt><dd>Circular interpolation, counter-clockwise (CCW)</dd><dt>G20</dt><dd>Dimensions in inch</dd><dt>G21</dt><dd>Dimensions in mm</dd><dt>G28</dt><dd>Return to home</dd><dt>G40</dt><dd>No cutter radius compensation</dd><dt>G41</dt><dd>Cutter radius compensation – left</dd><dt>G42</dt><dd>Cutter radius compensation – right</dd><dt>G54–G57</dt><dd>Work zero (zero offset)</dd><dt>G90</dt><dd>Absolute dimensions</dd><dt>G91</dt><dd>Incremental dimensions</dd></dl>
+<dl class="codes"><dt>G00</dt><dd>Rapid positioning</dd><dt>G01</dt><dd>Linear interpolation</dd><dt>G02</dt><dd>Circular interpolation, clockwise (CW)</dd><dt>G03</dt><dd>Circular interpolation, counter-clockwise (CCW)</dd><dt>G20</dt><dd>Dimensions in inches</dd><dt>G21</dt><dd>Dimensions in mm</dd><dt>G28</dt><dd>Return to home</dd><dt>G40</dt><dd>No cutter radius compensation</dd><dt>G41</dt><dd>Cutter radius compensation – left</dd><dt>G42</dt><dd>Cutter radius compensation – right</dd><dt>G54–G57</dt><dd>Work zero (zero offset)</dd><dt>G90</dt><dd>Absolute dimensions</dd><dt>G91</dt><dd>Incremental dimensions</dd></dl>
 <h3>Miscellaneous functions (M codes)</h3>
 <dl class="codes"><dt>M00</dt><dd>Program stop</dd><dt>M01</dt><dd>Optional stop</dd><dt>M02</dt><dd>Program end without reset</dd><dt>M03</dt><dd>Spindle clockwise (CW)</dd><dt>M04</dt><dd>Spindle counter-clockwise (CCW)</dd><dt>M05</dt><dd>Spindle stop</dd><dt>M06</dt><dd>Tool change</dd><dt>M08</dt><dd>Coolant ON</dd><dt>M09</dt><dd>Coolant OFF</dd><dt>M30</dt><dd>Program end with reset</dd><dt>M97</dt><dd>Local sub program call</dd><dt>M99</dt><dd>Sub program return</dd></dl>
 <h3>Other words</h3>
@@ -151,7 +151,7 @@
 </section>
 <section class="wrap" aria-labelledby="program-h">
 <h2 id="program-h">CNC Milling Program &amp; Simulation</h2>
-<p>Press <b>Play</b> to run the program on the 3D plate: the end mill goes round the profile four times, 0.25 mm deeper each time, and the running block is highlighted. <b>View</b> brings the 3D view back to the start while the program goes on. Tap a cutting block to see it on the top view, or tap the top view to find its block.</p>
+<p>Press <b>Play</b> to run the program on the 3D plate: the end mill goes around the profile four times, 0.25 mm deeper each time, and the running block is highlighted. <b>View</b> brings the 3D view back to the start while the program goes on. Tap a cutting block to see it on the top view, or tap the top view to find its block.</p>
 <pre class="program"><code>O00001
 G28
 T1 M06

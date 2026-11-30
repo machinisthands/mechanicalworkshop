@@ -122,7 +122,7 @@
 <!-- edm-params -->
 <section class="wrap notes" aria-labelledby="edm-h">
 <h2 id="edm-h">Wire EDM Parameters</h2>
-<p class="notes-lead">The Concord Wire EDM (table 200 × 340 mm, table travel 120 × 150 mm) is built in India; its control and CAM software come from <b>Suzhou Baoma</b>, China. The X and Y axes of the table are driven by stepper motors. The 2D figure is drawn, a wire path is made from it and sent to the machine, so no G code is written. Students change only three values: Pulse OFF, Pulse ON and IP.</p>
+<p class="notes-lead">The Concord Wire EDM (table 200 × 340 mm, table travel 120 × 150 mm) is built in India; its control and CAM software come from <b>Suzhou Baoma</b>, China. The X and Y axes of the table are driven by stepper motors. You draw the 2D figure, make a wire path from it and send the path to the machine, so there is no G code to write. Students change only three values: Pulse OFF, Pulse ON and IP.</p>
 <h3>Default values</h3>
 <table class="edm-table edm-params"><thead><tr><th scope="col">Parameter</th><th scope="col">Default</th><th scope="col">Students may set</th></tr></thead><tbody><tr><th scope="row">Pulse OFF (ratio, no unit)</th><td>10</td><td>5 – 12</td></tr><tr><th scope="row">Pulse ON (µs)</th><td>35</td><td>30 – 40</td></tr><tr><th scope="row">IP (level, no unit)</th><td>2</td><td>1 – 6</td></tr><tr><th scope="row">Allowance</th><td>0</td><td>Fixed</td></tr><tr><th scope="row">Group ON (GP on)</th><td>1</td><td>Fixed</td></tr><tr><th scope="row">Group OFF (GP off)</th><td>0</td><td>Fixed</td></tr><tr><th scope="row">Wire speed</th><td>2</td><td>Fixed</td></tr><tr><th scope="row">Voltage</th><td>Low</td><td>Fixed</td></tr><tr><th scope="row">V-F (follow speed)</th><td>5</td><td>Fixed</td></tr><tr><th scope="row">Max speed</th><td>150</td><td>Fixed</td></tr></tbody></table>
 <p class="note-warn">⚠ Values marked Fixed are not to be changed.</p>
@@ -131,7 +131,7 @@
 </section>
 <section class="wrap notes" aria-labelledby="fluid-h">
 <h2 id="fluid-h">Dielectric Fluid</h2>
-<p class="notes-lead">The wire and the work are cut in a dielectric fluid: deionised (DM) water mixed with a working-fluid gel.</p>
+<p class="notes-lead">The cutting takes place in a dielectric fluid: deionised (DM) water mixed with a working-fluid gel.</p>
 <h3>Deionised (DM) water</h3>
 <p>Ordinary water carries dissolved salts as ions, so it conducts current. Deionised water, also called DM (demineralised) water, has these ions removed by an ion-exchange resin, so it is an insulator. A spark can jump only when the voltage across the small gap between the wire and the work is high enough, so it strikes at one exact point.</p>
 <p class="note-warn">⚠ Use only DM water. Tap water conducts current, so the sparks spread and the cutting is unstable.</p>
