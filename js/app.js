@@ -113,11 +113,10 @@
       document.documentElement.classList.remove("lab-open");
       try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
     };
-    document.getElementById("btn-lab-full").addEventListener("click", enterFull);
-    document.getElementById("btn-lab-exit").addEventListener("click", exitFull);
-    document.getElementById("btn-lab-reset").addEventListener("click", function () {
-      lab.contentWindow.postMessage({ type: "lab-reset" }, "*");
-    });
+    var on = function (id, fn) { var el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
+    on("btn-lab-full", enterFull);
+    on("btn-lab-exit", exitFull);
+    on("btn-lab-reset", function () { lab.contentWindow.postMessage({ type: "lab-reset" }, "*"); });
     document.addEventListener("fullscreenchange", function () {
       if (!document.fullscreenElement && labBox.classList.contains("max")) exitFull();
     });
