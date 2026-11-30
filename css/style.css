@@ -624,3 +624,9 @@ body > .bell-panel { position: fixed; inset: 0; z-index: 500; width: auto; max-h
 
 /* Page titles: same size on every page of both sites, scaled to the screen so they stay on one line on phones */
 h1 { font-size: clamp(1.4rem, 8.4vw, 3.2rem); }
+
+/* "What is an offset?" in the page intro */
+.job .intro .offset-h { margin: 1rem 0 .4rem; }
+.job .intro h3.offset-h { font-size: 1.15rem; }
+.job .intro ul { margin: 0 0 .8rem; padding-left: 1.2em; list-style: disc; }
+.job .intro li { margin-bottom: .35rem; }
