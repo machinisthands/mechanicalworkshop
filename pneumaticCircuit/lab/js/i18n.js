@@ -30,7 +30,7 @@ const S = {
     hintFirst: '{size} mm tube: tap the first port',
     hintSecond: 'Now tap the second port (tap anywhere else to drop the loose end)',
     hintPickup: 'Tap the port where this tube end should go',
-    tube10: '10 mm tube', tube4: '4 mm tube', cancel: '✕ Cancel',
+    tube10: 'Ø10', tube4: 'Ø4', cancel: '✕',
     plugBtn: 'Plug',
     hintPlug: 'Plug: tap a 4 mm port to close it (tap a plugged port to take the plug out)',
     tapPortPlug: 'Tap a 4 mm port to fit the plug',
