@@ -357,7 +357,6 @@ body #pControls > div { flex: 1 1 100%; }  /* the regulator slider keeps the ful
 body #topbar { justify-content: flex-start; }
 
 /* Compact tube bar: short labels and icon buttons, so Undo, Redo, both tubes, Plug and Cancel all fit on a phone */
-#btnHome, #btnReset { display: none !important; }  /* Overview and Start again removed from the top bar */
 body #tray .row { gap: 5px; }
 body #tray .tube { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; font-size: 13px; }
 body #tray .tube i { width: 18px; }
