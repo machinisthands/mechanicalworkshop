@@ -23,6 +23,17 @@
     });
   }
 
+  /* ---------- Header line = reading progress (0.04 at the top, 1 at the end of the page) ---------- */
+  var root = document.documentElement, ticking = false;
+  var setScroll = function () {
+    var max = root.scrollHeight - window.innerHeight;
+    root.style.setProperty("--scroll", max > 0 ? Math.max(0.04, Math.min(1, window.scrollY / max)).toFixed(4) : "1");
+    ticking = false;
+  };
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(setScroll); } }, { passive: true });
+  window.addEventListener("resize", setScroll);
+  setScroll();
+
   /* ---------- Banner slideshow ---------- */
   var slides = document.querySelectorAll(".banner img");
   var dots = document.querySelectorAll(".banner .dot");
