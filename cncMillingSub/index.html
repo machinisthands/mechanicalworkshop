@@ -162,6 +162,11 @@
 <dl class="codes"><dt>M00</dt><dd>Program stop</dd><dt>M01</dt><dd>Optional stop</dd><dt>M02</dt><dd>Program end without reset</dd><dt>M03</dt><dd>Spindle clockwise (CW)</dd><dt>M04</dt><dd>Spindle counter-clockwise (CCW)</dd><dt>M05</dt><dd>Spindle stop</dd><dt>M06</dt><dd>Tool change</dd><dt>M08</dt><dd>Coolant ON</dd><dt>M09</dt><dd>Coolant OFF</dd><dt>M30</dt><dd>Program end with reset</dd><dt>M97</dt><dd>Local sub program call</dd><dt>M99</dt><dd>Sub program return</dd></dl>
 <h3>Other words</h3>
 <dl class="codes"><dt>N</dt><dd>Sequence or block number</dd><dt>T</dt><dd>Tool selection</dd><dt>S</dt><dd>Spindle speed in rpm</dd><dt>F</dt><dd>Feed in mm/min</dd><dt>R</dt><dd>Radius of circle</dd><dt>P</dt><dd>Program line number (go to N…)</dd><dt>L</dt><dd>Repeats of the sub program call</dd><dt>D</dt><dd>Tool diameter offset number. The diameter is entered on the Offset page, in the Diameter column.</dd></dl>
+<h3>M97 / M99 – Sub program</h3>
+<p>A <b>sub program</b> is a group of blocks written once and run as many times as needed. Here the profile has to be cut four times, each time a little deeper, so it is written only once, as a sub program after M30, and called four times.</p>
+<dl class="codes"><dt>M97</dt><dd>Calls a sub program inside the same program (a local sub program)</dd><dt>P1</dt><dd>The sub program starts at block N1</dd><dt>L4</dt><dd>Run it 4 times</dd><dt>M99</dt><dd>End of the sub program: go back to the main program, to the block after M97</dd></dl>
+<p><b>How it works in this program:</b> the main program brings the end mill to X-20 Y25 and down to Z0, then <code>M97 P1 L4</code> runs the blocks from N1 to M99 four times. At the start of each pass <code>G91 G01 Z-0.25</code> moves the cutter 0.25 mm deeper. G91 is incremental, so every pass goes another 0.25 mm down (with G90 it would cut at the same Z every time). <code>G90</code> then switches back to absolute for the profile, which is cut with cutter compensation (G41 D01) and left with G40. After four passes (4 × 0.25 = 1 mm deep), M99 returns for the last time and the main program goes on with <code>G00 Z10</code>.</p>
+<p>A sub program saved as a separate program (its own O number) is called with M98 instead of M97.</p>
 </section>
 <section class="wrap" aria-labelledby="program-h">
 <h2 id="program-h">CNC Milling Program &amp; Simulation</h2>
