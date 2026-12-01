@@ -112,12 +112,12 @@ const L={
  v52:{name:'5/2 lever valve',w:240,h:76,ports:{'4':[100,0,0,-1],'2':[140,0,0,-1],'1':[120,64,0,1]}},
  sa:{name:'Single acting cylinder',w:170,h:50,ports:{A:[10,50,0,1]}},
  da:{name:'Double acting cylinder',w:170,h:50,ports:{A:[10,50,0,1],B:[92,50,0,1]}},
- pbg:{name:'3/2 push button valve (green)',w:150,h:76,ports:{'2':[80,0,0,-1],'1':[80,64,0,1]}},
+ pbg:{name:'3/2 push button valve',w:150,h:76,ports:{'2':[80,0,0,-1],'1':[80,64,0,1]}},
  pbr:{name:'3/2 push button valve (red)',w:150,h:76,ports:{'2':[80,0,0,-1],'1':[80,64,0,1]}},
  v52dp:{name:'5/2 double pilot valve',w:270,h:76,ports:{'4':[130,0,0,-1],'2':[170,0,0,-1],'1':[150,64,0,1],'14':[0,32,-1,0],'12':[270,32,1,0]}}
 };
 // the parts each job uses (the drawer offers only these)
-const KINDS=JOB==='gate'?['comp','frl','v32','pbg','pbr','v52dp','da']:['comp','frl','v32','v52','sa','da'];
+const KINDS=JOB==='gate'?['comp','frl','v32','pbg','v52dp','da']:['comp','frl','v32','v52','sa','da'];
 const PILOT=k=>k==='12'||k==='14';   // pilot ports are signal inputs: an open one does not let air out
 const sil=x=>ln(`M${x} 52V58`)+`<rect x="${x-5}" y="58" width="10" height="12" fill="#fff" stroke="${INK}" stroke-width="1.3"/>`+ln(`M${x+3} 61H${x-2}V64H${x+3}V67H${x-2}`,1.1);
 function draw(p){
@@ -147,11 +147,11 @@ function draw(p){
    +blue(on('4'),()=>ln('M100 0V12'))+blue(on('2'),()=>ln('M140 0V12'))+blue(on('1'),()=>ln('M120 52V64'))+sil(100)+sil(140);
  }
  if(p.t==='pbg'||p.t==='pbr'){ // 3/2 push button valve, spring return, normally closed: released square (2→3) sits on the ports, pressing shifts it 40
-  const o=s?40:0, L1=30, R1=70, col=p.t==='pbg'?'#2e9e4f':'#d33b2c';
+  const o=s?40:0, L1=30, R1=70;
   g=`<g transform="translate(${o},0)">`+box(L1,12,40,40)+box(R1,12,40,40)
    +blue(s&&on('1'),()=>arrow(L1+10,52,L1+10,12))+tee(L1+30,52)
    +blue(!s&&on('2'),()=>arrow(R1+10,12,R1+30,52))+tee(R1+10,52)
-   +ln(`M${L1} 32H${L1-10}`)+`<path d="M${L1-10} 22A10 10 0 0 0 ${L1-10} 42Z" fill="${col}" stroke="${INK}" stroke-width="${SW}"/>`
+   +ln(`M${L1} 32H${L1-10}`)+`<path d="M${L1-10} 22A10 10 0 0 0 ${L1-10} 42Z" fill="none" stroke="${INK}" stroke-width="${SW}"/>`
    +ln(`M${R1+40} 32L${R1+43} 25L${R1+47} 39L${R1+51} 25L${R1+55} 39L${R1+59} 25L${R1+62} 32`,1.3)+'</g>'
    +blue(on('2'),()=>ln('M80 0V12'))+blue(on('1'),()=>ln('M80 52V64'))+sil(100);
  }
@@ -254,7 +254,7 @@ function status(leaks){
  const c=parts.find(p=>p.t==='sa'||p.t==='da');
  document.getElementById('status').innerHTML=mode!=='sim'?'':`<div><b>Compressor</b>${parts.some(p=>p.t==='comp')?'6.0 bar':'—'}</div><div><b>Cylinder</b>${!c?'—':c.pos>.98?`Extended (${JOB==='gate'?'gate':'door'} open)`:c.pos<.02?`Retracted (${JOB==='gate'?'gate':'door'} closed)`:'Moving'}</div>`;
  msg.className='msg'+(leaks.length?' bad':'');
- msg.textContent=mode==='view'?'Press Draw, then use Line to join the parts. Press Simulate to test your circuit':mode==='sim'&&tool==='plug'?'Plug: tap a green port to put a plug in or take it out ':mode==='sim'?(leaks.length?'💨 Air is escaping from an open port':JOB==='gate'?'Tap the sliding valve, then hold the green button (open) or the red button (close)':'Tap the sliding valve and the 5/2 lever valve'):tool==='plug'?'Plug: tap a green port to put a plug in, tap a plugged port to take it out ':tool==='line'?(pick?'Drag or tap to the second port':'Line: press on a green port and drag to another (or tap one, then the other)'):sel&&sel.plug?'Plug selected — press Delete to take it out':sel?'Drag to move it, or press Delete':'Open › to insert a part. Drag parts into place. Use Line to join the ports.';
+ msg.textContent=mode==='view'?'Press Draw, then use Line to join the parts. Press Simulate to test your circuit':mode==='sim'&&tool==='plug'?'Plug: tap a green port to put a plug in or take it out ':mode==='sim'?(leaks.length?'💨 Air is escaping from an open port':JOB==='gate'?'Tap the sliding valve, then hold the push button on pilot 14 (open) or on pilot 12 (close)':'Tap the sliding valve and the 5/2 lever valve'):tool==='plug'?'Plug: tap a green port to put a plug in, tap a plugged port to take it out ':tool==='line'?(pick?'Drag or tap to the second port':'Line: press on a green port and drag to another (or tap one, then the other)'):sel&&sel.plug?'Plug selected — press Delete to take it out':sel?'Drag to move it, or press Delete':'Open › to insert a part. Drag parts into place. Use Line to join the ports.';
 }
 // ---- parts drawer ----
 const strip=document.getElementById('parts'), drawer=document.getElementById('drawer');
@@ -307,7 +307,7 @@ document.getElementById('mDraw').onclick=()=>setMode(mode==='draw'?'view':'draw'
 document.getElementById('mSim').onclick=()=>setMode(mode==='sim'?'view':'sim');
 // the parts of the two bus door circuits, laid out as in the drawing
 function experiment(single){save();parts=[];lines=[];nid=1;
- if(JOB==='gate'){add('comp',60,600);add('frl',120,480);add('v32',470,450);add('pbg',190,310);add('pbr',560,310);add('v52dp',300,170);add('da',350,40);hist.splice(-7);}
+ if(JOB==='gate'){add('comp',60,600);add('frl',120,480);add('v32',470,450);add('pbg',190,310);add('pbg',560,310);add('v52dp',300,170);add('da',350,40);hist.splice(-7);}
  else{add('comp',120,560);add('frl',190,440);add('v32',440,330);add('v52',220,170);add(single?'sa':'da',310,40);hist.splice(-5);}
  // only the parts are placed: the students draw the lines (and put in a plug) themselves
  setMode(mode==='draw'?'draw':'view');fit();}
@@ -327,7 +327,7 @@ let onScreen=true;if('IntersectionObserver' in window)new IntersectionObserver(e
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(mode==='sim'){const lk=simulate(dt);if(onScreen){render(lk);status(lk);}}requestAnimationFrame(loop);}
 // the parking gate has only the double acting cylinder: no Single/Double choice
 if(JOB==='gate'){document.getElementById('expSA').closest('.grp').hidden=true;
- document.querySelector('.how div:last-child ol').innerHTML='<li>Press <b>Simulate</b>: the compressor runs.</li><li>Tap the <b>sliding valve</b> to open it.</li><li>Hold the <b>green button</b>: the 5/2 valve changes over and the gate opens.</li><li>Hold the <b>red button</b>: the gate closes.</li><li>Lines under pressure turn <b style="color:#1f63c6">blue</b>; an open port shows a red warning.</li>';}
+ document.querySelector('.how div:last-child ol').innerHTML='<li>Press <b>Simulate</b>: the compressor runs.</li><li>Tap the <b>sliding valve</b> to open it.</li><li>Hold the <b>push button</b> joined to pilot 14: the 5/2 valve changes over and the gate opens.</li><li>Hold the <b>push button</b> joined to pilot 12: the gate closes.</li><li>Lines under pressure turn <b style="color:#1f63c6">blue</b>; an open port shows a red warning.</li>';}
 setExp('da');experiment(false);hist=[];redo=[];urBtns();requestAnimationFrame(loop);
 window.__c2d={get parts(){return parts},get lines(){return lines},P,connect:(a,b)=>{connect(a,b);render();},setMode,press:(id,v)=>{parts.find(q=>q.id==id).state=v?1:0;}};   // for testing
 }
