@@ -708,9 +708,9 @@ export function buildPushValve(which) {
   pickable(g, { kind: 'comp', key });
 
   // mounting block on the board, valve body, blue name plate on top (no text)
-  g.add(box(5.6, 2.2, 6.2, M.alu, 0, Y - 2.9, -3.0));   // reaches back to the board
+  g.add(box(5.6, 4.4, 4.5, M.alu, 0, Y - 0.6, -3.85));   // bracket behind the body, reaching back to the board
   g.add(box(4.6, 3.4, 3.2, M.alu, 0, Y, 0));
-  g.add(box(3.6, 0.05, 2.0, M.bluePlate, 0, Y + 1.73, 0.2));
+  g.add(box(3.6, 0.05, 0.9, M.bluePlate, 0, Y + 1.73, 1.05));
   // black button housing on the front and the coloured button
   g.add(roundBox(3.8, 3.8, 1.6, 0.3, M.black, 0, Y, 2.4));
   g.add(cylZ(1.55, 0.6, M.black, 0, Y, 3.4, 32));
@@ -725,19 +725,18 @@ export function buildPushValve(which) {
   btn.add(hit);
   g.add(btn);
 
-  // ports 1 (supply) and 2 (out) on top; port 3 exhausts through a silencer on the side
-  comp.ports.push(new Port(g, { id: `P${which}.1`, name: `${green ? 'Green' : 'Red'} push button valve – Port 1 (supply)`, size: 4, pos: [-1.2, Y + 1.7, -0.4], normal: [0, 1, 0], comp: key, tag: '1' }));
-  comp.ports.push(new Port(g, { id: `P${which}.2`, name: `${green ? 'Green' : 'Red'} push button valve – Port 2 (to pilot ${green ? '14' : '12'})`, size: 4, pos: [1.2, Y + 1.7, -0.4], normal: [0, 1, 0], comp: key, tag: '2' }));
-  const sx = green ? -2.3 : 2.3, d = green ? -1 : 1;
+  // as on the trainer: port 1 (supply) underneath, port 2 (out) on top, and the port 3 silencer on top beside port 2
+  comp.ports.push(new Port(g, { id: `P${which}.1`, name: `${green ? 'Green' : 'Red'} push button valve – Port 1 (supply)`, size: 4, pos: [0, Y - 1.7, 0.4], normal: [0, -1, 0], comp: key, tag: '1' }));
+  comp.ports.push(new Port(g, { id: `P${which}.2`, name: `${green ? 'Green' : 'Red'} push button valve – Port 2 (to pilot ${green ? '14' : '12'})`, size: 4, pos: [-1.0, Y + 1.7, -0.4], normal: [0, 1, 0], comp: key, tag: '2' }));
+  const sx = 1.3, sy = Y + 1.7;
   const sil = new THREE.Group();
-  sil.position.set(sx, Y - 0.6, -0.4);
-  const sc = (r, h, mat, off, seg) => cylX(r, h, mat, d * off, 0, 0, seg);
-  sil.add(sc(0.5, 0.35, M.brass, 0.17, 6));
-  sil.add(sc(0.45, 0.4, M.brass, 0.5, 20));
-  sil.add(sc(0.38, 0.05, new THREE.MeshStandardMaterial({ color: 0xa47a3c, metalness: 0.6, roughness: 0.75 }), 0.72, 20));
+  sil.position.set(sx, sy, -0.4);
+  sil.add(cyl(0.5, 0.35, M.brass, 0, 0.17, 0, 6));
+  sil.add(cyl(0.45, 0.4, M.brass, 0, 0.5, 0, 20));
+  sil.add(cyl(0.38, 0.05, new THREE.MeshStandardMaterial({ color: 0xa47a3c, metalness: 0.6, roughness: 0.75 }), 0, 0.72, 0, 20));
   g.add(sil);
-  comp.exhaustWorld = (out) => g.localToWorld(out.set(sx + d * 0.8, Y - 0.6, -0.4));
-  comp.exhaustDir = new THREE.Vector3(d, 0, 0);
+  comp.exhaustWorld = (out) => g.localToWorld(out.set(sx, sy + 0.8, -0.4));
+  comp.exhaustDir = new THREE.Vector3(0, 1, 0);
 
   const l = label(green ? 'G' : 'H', 'lbl num');
   l.position.set(0, Y + 4.2, 0);

@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-import { buildBench, buildCompressor, buildFRL, buildSlideManifold, buildValve52, buildValve52DP, buildPushValve, buildCylinder, buildWall } from './components.js?v=20261201r';
+import { buildBench, buildCompressor, buildFRL, buildSlideManifold, buildValve52, buildValve52DP, buildPushValve, buildCylinder, buildWall } from './components.js?v=20261201s';
 import { Tube } from './tube.js?v=20261201r';
 import { Sim } from './sim.js?v=20261201r';
 import { Sound } from './audio.js?v=20261201r';
@@ -830,6 +830,8 @@ function loop() {
       const sil = sim.silencer[v.where];
       puffs.stream(dt, 'ex' + v.where, exhaustWorld(v.where, _v1), DOWN, sim.p(v.node) * (sil ? 0.3 : 1), sil ? 10 : 25, sil ? 0.9 : 1.6, sil ? 0.18 : 0.32);
     }
+    // gate: supply fed into port 2 of a released push button blows out through its silencer (port 3)
+    else if (typeof v.where === 'string' && C[v.where]) puffs.stream(dt, 'ex' + v.where, exhaustWorld(v.where, _v1), C[v.where].exhaustDir, sim.p(v.node) * 0.3, 10, 0.9, 0.18);
   }
   for (const v of sim.leaks) {
     const pp = sim.p(v.node);
