@@ -9,6 +9,8 @@ const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpN = new THREE.V
 let nextId = 1;
 
 export class Tube {
+  static obstacles = [];   // world boxes of the parts (set once by main.js)
+
   constructor(size, scene) {
     this.id = nextId++;
     this.size = size;
@@ -97,7 +99,9 @@ export class Tube {
       mid.y -= Math.min(A.distanceTo(B) * 0.18, 12);
       mid.z += Math.min(d * 0.08, 6); // ബോർഡിൽ നിന്ന് അൽപം മുന്നോട്ട്
       mid.y = Math.max(mid.y, 1.2);
-      pts.push(a, a.clone().addScaledVector(na, L * 0.35), ...la, mid, ...lb.reverse(), b.clone().addScaledVector(nb, L * 0.35), b);
+      // a short tube between two ports facing each other runs straight (a sag point there only makes a wave)
+      if (d < 15 && na.dot(nb) < -0.8) pts.push(a, ...la, ...lb.reverse(), b);
+      else pts.push(a, a.clone().addScaledVector(na, L * 0.35), ...la, mid, ...lb.reverse(), b.clone().addScaledVector(nb, L * 0.35), b);
       return pts;
     }
     const port = this.attachedPort;
@@ -134,12 +138,61 @@ export class Tube {
     return pts;
   }
 
+  // A tube never passes through a part: where it would, that stretch is moved out over the part, round its
+  // side or in front of it – whichever is the shortest way – with a gentle ramp on both sides.
+  // Only the tube's own fittings at its two ends are left out.
+  _clear(curve) {
+    const len = curve.getLength();
+    const n = Math.max(16, Math.round(len / 1.2)), step = len / n;
+    let S = curve.getSpacedPoints(n);
+    const m = this.r + 0.25, slope = 0.45 * step;
+    const inside = (b, q, e) => q.x > b.min.x - e && q.x < b.max.x + e && q.y > b.min.y - e && q.y < b.max.y + e && q.z > b.min.z - e && q.z < b.max.z + e;
+    // the small pieces of a tube end's own fitting (nut, collet, thread) are not in the way; the part body is
+    const small = (b) => Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z) < 3;
+    const boxes = Tube.obstacles.filter((b) => !inside(b, S[0], 0.15) && !inside(b, S[n], 0.15) && !(small(b) && (inside(b, S[0], 1.5) || inside(b, S[n], 1.5))));
+    const DIRS = [[0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, 1, 0]];
+    const need = (b, q, d) => d[2] ? b.max.z + m - q.z : d[1] ? b.max.y + m - q.y : d[0] > 0 ? b.max.x + m - q.x : q.x - (b.min.x - m);
+    let moved = false;
+    for (let pass = 0; pass < 3; pass++) {
+      const hits = S.map((q, i) => {
+        const sa = i * step;
+        if (sa < 1.2 || len - sa < 1.2) return null;
+        const hb = boxes.filter((bx) => inside(bx, q, m));
+        return hb.length ? hb : null;
+      });
+      if (!hits.some(Boolean)) break;
+      moved = true;
+      // each stretch of samples inside parts goes out one way
+      for (let i = 0; i <= n; i++) {
+        if (!hits[i]) continue;
+        let j = i; while (j < n && hits[j + 1]) j++;
+        let best = null, bestCost = Infinity;
+        // never push a stretch along its own length (that only makes a wiggle)
+        const tan = S[Math.min(n, j + 1)].clone().sub(S[Math.max(0, i - 1)]).normalize();
+        for (const d of DIRS) {
+          if (Math.abs(tan.x * d[0] + tan.y * d[1] + tan.z * d[2]) > 0.6) continue;
+          let c = 0;
+          for (let k = i; k <= j; k++) for (const bx of hits[k]) c = Math.max(c, need(bx, S[k], d));
+          if (d[2]) c *= 1.6;   // round the side or over the top first; in front would hide the part (and its button)
+          if (c < bestCost) { bestCost = c; best = d; }
+        }
+        const req = [];
+        for (let k = i; k <= j; k++) { let c = 0; for (const bx of hits[k]) c = Math.max(c, need(bx, S[k], best)); req.push([k, c + 0.1]); }
+        const off = S.map((_, q) => req.reduce((mx, [k, c]) => Math.max(mx, c - Math.abs(q - k) * slope), 0));
+        S = S.map((q, k) => off[k] > 0 && !(k * step < 1.2 || len - k * step < 1.2) ? q.clone().add(new THREE.Vector3(...best).multiplyScalar(off[k])) : q);
+        i = j;
+      }
+    }
+    return moved ? new THREE.CatmullRomCurve3(S, false, 'centripetal') : curve;
+  }
+
   update(t) {
     const moving = this.connectedCount === 1;
     if (!this.dirty && !moving) return;
     const pts = this._points(t);
     if (!pts) return;
-    const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+    let curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+    if (this.connectedCount === 2 && Tube.obstacles.length) curve = this._clear(curve);
     const len = curve.getLength();
     const seg = Math.min(120, Math.max(24, Math.round(len * 1.2)));
     const geo = new THREE.TubeGeometry(curve, seg, this.r, 10, false);

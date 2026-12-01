@@ -5,7 +5,7 @@ import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 import { buildBench, buildCompressor, buildFRL, buildSlideManifold, buildValve52, buildValve52DP, buildPushValve, buildCylinder, buildWall } from './components.js?v=20261201s';
-import { Tube } from './tube.js?v=20261201r';
+import { Tube } from './tube.js?v=20261201t';
 import { Sim } from './sim.js?v=20261201r';
 import { Sound } from './audio.js?v=20261201r';
 import { UI } from './ui.js?v=20261201r';
@@ -104,6 +104,21 @@ const comps = JOB === 'gate'
   ? [buildWall(), buildCompressor(), buildFRL(), buildSlideManifold(), buildValve52DP(), buildPushValve('G'), buildPushValve('R'), buildCylinder()]
   : [buildWall(), buildCompressor(), buildFRL(), buildSlideManifold(), buildValve52(), buildCylinder()];
 comps.forEach((c) => scene.add(c.group));
+// boxes of the parts that tubes must go around (not the board itself, nor invisible touch targets)
+scene.updateMatrixWorld(true);
+for (const c of comps) {
+  if (c.key === 'wall') continue;
+  c.group.traverse((o) => {
+    if (!o.isMesh || (o.material.transparent && o.material.opacity < 0.05) || o.material.depthWrite === false) return;
+    for (let q = o; q; q = q.parent) if (!q.visible) return;   // hidden (e.g. a blanking plug not fitted)
+    Tube.obstacles.push(new THREE.Box3().setFromObject(o));
+  });
+}
+// keep the space in front of a push button free, so a hand can reach it
+for (const c of comps) if (c.key === 'pushG' || c.key === 'pushR') {
+  const g = c.group;
+  Tube.obstacles.push(new THREE.Box3(g.localToWorld(new THREE.Vector3(-2.4, 12.6, 3)), g.localToWorld(new THREE.Vector3(2.4, 17.4, 9))));
+}
 const C = Object.fromEntries(comps.map((c) => [c.key, c]));
 
 const app = { ports: comps.flatMap((c) => c.ports), tubes: [] };
