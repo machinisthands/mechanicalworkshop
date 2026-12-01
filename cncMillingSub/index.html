@@ -124,6 +124,18 @@
 <a class="drawing" href="../img/jobs/cncMillingSub/drawing-full.jpg" target="_blank" rel="noopener"><img src="../img/jobs/cncMillingSub/drawing.webp" srcset="../img/jobs/cncMillingSub/drawing-900.webp 900w, ../img/jobs/cncMillingSub/drawing.webp 1800w" sizes="(min-width: 960px) 890px, 100vw" alt="Engineering drawing of CNC Milling – Sub Program" width="1800" height="1273" loading="lazy" decoding="async"></a>
 </section>
 <!-- millpage-main -->
+<section class="wrap notes" aria-labelledby="cnc-h">
+<h2 id="cnc-h">What is CNC?</h2>
+<p>CNC (Computer Numerical Control) is the automatic control of a machine tool by a program stored in its control unit. The program, written in G codes, M codes and address words such as F (feed), S (spindle speed) and T (tool), tells the machine where the tool must move, how fast it must feed, at what speed the spindle must turn and which tool to use.</p>
+<h3>The three axes</h3>
+<ul class="edm-list"><li><b>X axis:</b> the table moves left and right, parallel to the column.</li><li><b>Y axis:</b> the table moves towards and away from the column (across it).</li><li><b>Z axis:</b> up and down. On a conventional milling machine the knee (with the table) moves up and down; on this CNC milling machine the <b>spindle head</b> moves up and down.</li></ul>
+<p>Each axis is driven by a <b>servo motor</b>. The control reads the actual position back (feedback) and corrects it, so this is a <b>closed loop system</b>: the tool goes exactly to the programmed position.</p>
+<h3>Work offset</h3>
+<p>Every CNC machine has a fixed reference point, the <b>machine zero</b>. The programmer writes the program from a convenient point on the job, the <b>work zero</b>, and this point becomes the origin of the <b>work coordinate system</b>. The <b>work offset</b> (G54–G59) is the distance of the work zero from the machine zero in X, Y and Z, measured on the machine and stored in the control. With it, the program can use the drawing dimensions directly, wherever the job is clamped on the table.</p>
+<h3>Tool offsets</h3>
+<ul class="edm-list"><li><b>Tool length offset – G43 H01:</b> every tool sticks out of the spindle by a different length. Its length is measured and stored in the offset table. G43 switches on tool length compensation and H01 tells the control to use the length stored for tool 1, so the tip of every tool reaches the same Z0.</li><li><b>Tool diameter offset – G41 / G42 with D1:</b> with cutter compensation on (G41 to the left of the path, G42 to the right), the control moves the tool centre away from the drawn profile by half the tool diameter, so the edge of the cutter follows the drawing. <b>D1 does not mean a 1 mm diameter</b>: it means “use the diameter stored in offset register 1”, the first tool’s place in the table. G40 cancels it.</li></ul>
+<p><b>In this job</b> only one tool is used, so no tool length offset is taken: the Z zero is set on the top of the job directly in the <b>work offset</b>, together with X and Y.</p>
+</section>
 <section class="wrap" aria-labelledby="ops-h">
 <h2 id="ops-h">Tool &amp; Machining Sequence</h2>
 <p>This job uses one tool only. T1 mills around the profile, 0.25 mm deeper on each pass, until the step is 1 mm deep.</p>
