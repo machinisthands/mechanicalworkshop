@@ -175,6 +175,46 @@
 </ol>
 </div>
 </section>
+<!-- viva -->
+<section class="wrap" aria-labelledby="viva-h">
+<h2 id="viva-h">Sample Viva Questions</h2>
+<p class="notes-lead">Tick one answer for each question, then press Submit.</p>
+<form class="viva" novalidate>
+<fieldset class="viva-q" data-answer="0"><legend><span class="viva-n">1.</span> What do the numbers in a <b>5/2</b> valve mean?</legend>
+<label><input type="radio" name="q1" value="0"> <span>5 ports and 2 positions</span></label>
+<label><input type="radio" name="q1" value="1"> <span>5 bar and 2 cylinders</span></label>
+<label><input type="radio" name="q1" value="2"> <span>5 positions and 2 ports</span></label>
+<label><input type="radio" name="q1" value="3"> <span>5 mm and 2 mm tubes</span></label>
+<p class="viva-why" hidden>A 5/2 valve has 5 ports (1 supply, 2 and 4 to the cylinder, 3 and 5 exhaust) and 2 switching positions.</p></fieldset>
+<fieldset class="viva-q" data-answer="1"><legend><span class="viva-n">2.</span> What does the FRL unit do?</legend>
+<label><input type="radio" name="q2" value="0"> <span>Feeds, releases and locks the air</span></label>
+<label><input type="radio" name="q2" value="1"> <span>Filters, regulates and lubricates the air</span></label>
+<label><input type="radio" name="q2" value="2"> <span>Fills, reduces and lifts the air</span></label>
+<label><input type="radio" name="q2" value="3"> <span>Filters, releases and locks the air</span></label>
+<p class="viva-why" hidden>F = filter (removes dirt and water), R = regulator (sets the working pressure), L = lubricator (adds a fine oil mist).</p></fieldset>
+<fieldset class="viva-q" data-answer="2"><legend><span class="viva-n">3.</span> Why is the return stroke of a double acting cylinder weaker than the out-stroke?</legend>
+<label><input type="radio" name="q3" value="0"> <span>The air pressure is lower on the return</span></label>
+<label><input type="radio" name="q3" value="1"> <span>The spring pulls against it</span></label>
+<label><input type="radio" name="q3" value="2"> <span>The piston rod takes up part of the piston area</span></label>
+<label><input type="radio" name="q3" value="3"> <span>The 5/2 valve lets less air through</span></label>
+<p class="viva-why" hidden>On the return the air pushes on the ring-shaped (annular) area around the rod, which is smaller than the full piston area, so the force is smaller.</p></fieldset>
+<fieldset class="viva-q" data-answer="3"><legend><span class="viva-n">4.</span> Which law says that pressure in a closed fluid acts equally in all directions?</legend>
+<label><input type="radio" name="q4" value="0"> <span>Boyle’s law</span></label>
+<label><input type="radio" name="q4" value="1"> <span>Charles’s law</span></label>
+<label><input type="radio" name="q4" value="2"> <span>Newton’s law</span></label>
+<label><input type="radio" name="q4" value="3"> <span>Pascal’s law</span></label>
+<p class="viva-why" hidden>Pascal’s law – this is why the pressure set at the regulator reaches the cylinder.</p></fieldset>
+<fieldset class="viva-q" data-answer="0"><legend><span class="viva-n">5.</span> A tube comes off while the air is on. What stops the air?</legend>
+<label><input type="radio" name="q5" value="0"> <span>Closing the main valve on the compressor</span></label>
+<label><input type="radio" name="q5" value="1"> <span>Switching OFF the compressor</span></label>
+<label><input type="radio" name="q5" value="2"> <span>Moving the 5/2 lever</span></label>
+<label><input type="radio" name="q5" value="3"> <span>Opening the filter drain</span></label>
+<p class="viva-why" hidden>Switching OFF the compressor does not stop the air – the tank still holds the pressure. Close the main valve.</p></fieldset>
+<p class="viva-score" role="status" hidden></p>
+<div class="viva-bar"><button type="submit" class="viva-submit">Submit</button><button type="button" class="viva-again" hidden>Try again</button></div>
+</form>
+</section>
+<!-- /viva -->
 <section class="wrap" aria-labelledby="res-h">
 <h2 id="res-h">Resources</h2>
 <ul class="resources">
@@ -199,6 +239,7 @@
 <script src="../js/engage.js" defer></script>
 <script src="../js/comments.js?v=20261201" defer></script>
 <!-- /engage-js -->
+<script src="../js/viva.js" defer></script>
 <script src="../js/app.js"></script>
 </body>
 </html>
