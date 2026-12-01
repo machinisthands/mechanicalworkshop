@@ -1,7 +1,7 @@
 /* Tool & Cutter Grinding: step-by-step animation of grinding a single point tool from a square bar.
    Three faces, two angles each (angles from the drawing): top face (back rake + side rake),
    side flank (side cutting edge + side relief), end flank (end cutting edge + end relief).
-   For each face the bar is set in the vice, the cup wheel grinds it, then the face is turned to the viewer.
+   For each face the bar is set in the vice, the periphery of the wheel grinds it, then the face is turned to the viewer.
    Uses the shared three.js bundle and loads only when the figure comes near the screen. */
 (function () {
   const fig = document.querySelector('[data-tcg-grind]');
@@ -23,7 +23,7 @@
     host.className = 'edm-3d tcg-3d';
     let renderer;
     try { renderer = new T.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return; }   // keep the still picture
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));   // a little lower: lighter on phones
     host.appendChild(renderer.domElement);
     const still = fig.querySelector('img');
     if (still) still.style.display = 'none';
@@ -248,23 +248,17 @@
       if (cap.dataset.t !== text) { cap.innerHTML = text; cap.dataset.t = text; }
     }
 
-    // controls: play / pause, replay, and a jump to each step
-    const bar = document.createElement('div'); bar.className = 'tcg-bar';
-    const mk = (label, fn, aria) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (aria) b.setAttribute('aria-label', aria); b.onclick = fn; bar.appendChild(b); return b; };
+    // plays like a video, over and over (with reduced motion: the finished tool only)
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let t = reduce ? FACES.length * FACE + 0.01 : 0, playing = !reduce;
-    const playBtn = mk(playing ? '❚❚ Pause' : '▶ Play', () => { playing = !playing; playBtn.textContent = playing ? '❚❚ Pause' : '▶ Play'; });
-    mk('↺ Replay', () => { t = 0; playing = true; playBtn.textContent = '❚❚ Pause'; });
-    ['1', '2', '3'].forEach((s, i) => mk(s, () => { t = i * FACE; }, 'Step ' + s + ': ' + FACES[i].name));
-    mk('Final', () => { t = FACES.length * FACE; });
-    fig.insertBefore(bar, host.nextSibling);
+    let t = reduce ? FACES.length * FACE + 0.01 : 0;
+    const playing = !reduce;
 
     let last = performance.now(), on = true;
     new IntersectionObserver((e) => { on = e[0].isIntersecting; last = performance.now(); }).observe(host);
     (function loop(now) {
       requestAnimationFrame(loop);
-      if (!on) return;
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!on || now - last < 32) return;   // about 30 frames a second is enough here, and half the work
+      const dt = Math.min(0.08, (now - last) / 1000); last = now;
       if (playing) { t += dt; if (t > TOTAL) t = 0; }
       pose(t, playing ? dt : 0); renderer.render(scene, camera);
     })(last);
