@@ -101,6 +101,9 @@ const S = {
   },
 };
 
+// Both push button valves are the same valve; which pilot each one feeds is for the student to work out
+const PUSH_TEXT = 'Port 1 = supply (left side), port 2 = output (right side), port 3 = exhaust through the silencer beside port 2. Only while the button is held is 1 joined to 2. Let go and the spring pushes it back: the air in port 2 leaves through port 3.';
+
 export const INFO = {
   en: {
     compressor: {
@@ -141,17 +144,17 @@ export const INFO = {
     valveDP: {
       title: '5/2 Double pilot valve',
       sub: '5 ports · 2 positions · operated by air (pilots 14 and 12) · memory',
-      text: 'Port 1 = supply, 2 & 4 = outputs to the cylinder, 3 & 5 = exhaust (with silencers). Air at pilot 14 changes it over to 1→4 (gate opens); air at pilot 12 changes it back to 1→2 (gate closes). With no air at either pilot it stays where it was, so a short press of a button is enough. If both pilots have air, it does not move.',
+      text: 'Port 1 = supply, 2 & 4 = outputs to the cylinder, 3 & 5 = exhaust (with silencers). Air at pilot 14 changes it over to 1→4; air at pilot 12 changes it back to 1→2. With no air at either pilot it stays where it was, so a short press of a button is enough. If both pilots have air, it does not move.',
     },
     pushG: {
-      title: '3/2 Push button valve – green (open)',
+      title: '3/2 Push button valve – green',
       sub: '3 ports · 2 positions · push button · spring return · normally closed',
-      text: 'Port 1 = supply from the manifold, port 2 = signal to pilot 14 of the 5/2 valve, port 3 = exhaust (silencer). Only while the button is held is 1 joined to 2. Let go and the spring pushes it back: port 2 exhausts and the pilot line empties.',
+      text: PUSH_TEXT,
     },
     pushR: {
-      title: '3/2 Push button valve – red (close)',
+      title: '3/2 Push button valve – red',
       sub: '3 ports · 2 positions · push button · spring return · normally closed',
-      text: 'Port 1 = supply from the manifold, port 2 = signal to pilot 12 of the 5/2 valve, port 3 = exhaust (silencer). Only while the button is held is 1 joined to 2. Let go and the spring pushes it back: port 2 exhausts and the pilot line empties.',
+      text: PUSH_TEXT,
     },
     cylinderSingle: {
       title: 'Single acting cylinder',
@@ -170,17 +173,16 @@ export const INFO = {
 const GATE = {
   pageTitle: 'Pneumatics Lab 3D – Parking Gate',
   help1: 'Pick a <b>10 mm</b> or <b>4 mm</b> tube at the bottom (the <b>Plug</b> closes an unused 4 mm port).',
-  help4: 'Open the <b>sliding valve</b>. Hold the <b>green button</b> to open the gate and the <b>red button</b> to close it.',
-  ttPushG: 'Green button – press and hold: gate opens',
-  ttPushR: 'Red button – press and hold: gate closes',
-  names: { compressor: 'Compressor', fr: 'FRL (Filter, Regulator, Lubricator)', slide: 'Sliding valve', manifold: 'Manifold', valve: '5/2 Double pilot valve', cylinder: 'Double acting cylinder', pushG: '3/2 Push button valve (green – open)', pushR: '3/2 Push button valve (red – close)' },
+  help4: 'Open the <b>sliding valve</b>, then hold the <b>green</b> and <b>red buttons</b> to open and close the gate.',
+  ttPushG: 'Green push button – press and hold',
+  ttPushR: 'Red push button – press and hold',
+  names: { compressor: 'Compressor', fr: 'FRL (Filter, Regulator, Lubricator)', slide: 'Sliding valve', manifold: 'Manifold', valve: '5/2 Double pilot valve', cylinder: 'Double acting cylinder', pushG: '3/2 Push button valve (green)', pushR: '3/2 Push button valve (red)' },
 };
 let job = 'door';
 export function setJob(j) { job = j; }
 
 let lang = 'en';
 
-export const getLang = () => lang;
 
 export function t(key, p = {}) {
   const s = (job === 'gate' ? GATE[key] : undefined) ?? S[lang][key] ?? S.en[key] ?? key;

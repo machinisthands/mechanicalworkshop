@@ -656,8 +656,8 @@ export function buildValve52DP() {
   comp.ports.push(new Port(g, { id: 'V.1', name: '5/2 valve – Port 1', size: 4, pos: [1.2, Y - 1.8, 0], normal: [0, -1, 0], comp: 'valve', tag: '1' }));
   comp.ports.push(new Port(g, { id: 'V.2', name: '5/2 valve – Port 2', size: 4, pos: [2.8, Y + 1.8, 0], normal: [0, 1, 0], comp: 'valve', tag: '2' }));
   comp.ports.push(new Port(g, { id: 'V.4', name: '5/2 valve – Port 4', size: 4, pos: [-0.4, Y + 1.8, 0], normal: [0, 1, 0], comp: 'valve', tag: '4' }));
-  comp.ports.push(new Port(g, { id: 'V.14', name: '5/2 valve – Pilot 14 (opens the gate)', size: 4, pos: [-3.6, Y + 2.0, 0], normal: [0, 1, 0], comp: 'valve', tag: '14', pilot: true }));
-  comp.ports.push(new Port(g, { id: 'V.12', name: '5/2 valve – Pilot 12 (closes the gate)', size: 4, pos: [6.0, Y + 2.0, 0], normal: [0, 1, 0], comp: 'valve', tag: '12', pilot: true }));
+  comp.ports.push(new Port(g, { id: 'V.14', name: '5/2 valve – Pilot 14', size: 4, pos: [-3.6, Y + 2.0, 0], normal: [0, 1, 0], comp: 'valve', tag: '14', pilot: true }));
+  comp.ports.push(new Port(g, { id: 'V.12', name: '5/2 valve – Pilot 12', size: 4, pos: [6.0, Y + 2.0, 0], normal: [0, 1, 0], comp: 'valve', tag: '12', pilot: true }));
 
   const bronze = new THREE.MeshStandardMaterial({ color: 0xa47a3c, metalness: 0.6, roughness: 0.75 });
   comp.silencers = {};
@@ -720,7 +720,7 @@ export function buildPushValve(which) {
 
   // as on the trainer: port 1 (supply) on the left side; port 2 (out) and the port 3 silencer on the right side
   comp.ports.push(new Port(g, { id: `P${which}.1`, name: `${green ? 'Green' : 'Red'} push button valve – Port 1 (supply)`, size: 4, pos: [-2.3, Y, -0.4], normal: [-1, 0, 0], comp: key, tag: '1' }));
-  comp.ports.push(new Port(g, { id: `P${which}.2`, name: `${green ? 'Green' : 'Red'} push button valve – Port 2 (to pilot ${green ? '14' : '12'})`, size: 4, pos: [2.3, Y + 0.75, -0.4], normal: [1, 0, 0], comp: key, tag: '2' }));
+  comp.ports.push(new Port(g, { id: `P${which}.2`, name: `${green ? 'Green' : 'Red'} push button valve – Port 2 (output)`, size: 4, pos: [2.3, Y + 0.75, -0.4], normal: [1, 0, 0], comp: key, tag: '2' }));
   const sx = 2.3, sy = Y - 0.85;
   const sil = new THREE.Group();
   sil.position.set(sx, sy, -0.4);

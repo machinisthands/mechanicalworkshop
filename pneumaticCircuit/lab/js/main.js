@@ -4,13 +4,13 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-import { buildBench, buildCompressor, buildFRL, buildSlideManifold, buildValve52, buildValve52DP, buildPushValve, buildCylinder, buildWall } from './components.js?v=20261201u';
+import { buildBench, buildCompressor, buildFRL, buildSlideManifold, buildValve52, buildValve52DP, buildPushValve, buildCylinder, buildWall } from './components.js?v=20261201v';
 import { Tube } from './tube.js?v=20261201t';
 import { Sim } from './sim.js?v=20261201r';
 import { Sound } from './audio.js?v=20261201r';
 import { UI } from './ui.js?v=20261201r';
 import { DrainSpray, AirPuffs } from './effects.js?v=20261201r';
-import { t as tr, info, applyStatic, setJob } from './i18n.js?v=20261201r';
+import { t as tr, info, applyStatic, setJob } from './i18n.js?v=20261201v';
 
 // One lab, two jobs: ?job=door (bus door: 5/2 lever valve, single or double acting cylinder)
 // or ?job=gate (parking gate: green/red 3/2 push button valves and a 5/2 double pilot valve, double acting cylinder only)
@@ -757,10 +757,6 @@ window.addEventListener('keydown', (e) => {
 updateHistoryButtons();
 $('btnPower').onclick = () => { sound.unlock(); toggleMains(); };
 $('btnHome').onclick = () => { const v = overviewView(); flyTo(v.pos, v.target); };
-// When the lab is embedded in a page, that page can ask for the overview ("Reset View")
-window.addEventListener('message', (e) => {
-  if (e.data && e.data.type === 'lab-reset') { const v = overviewView(); flyTo(v.pos, v.target); }
-});
 applyStatic();
 ui.setHint(tr('hintIdle'));
 document.querySelectorAll('#legendList li').forEach((li) => {

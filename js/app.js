@@ -99,34 +99,23 @@
     }, 8000);
   });
 
-  /* ---------- Pneumatics lab (iframe): Full screen and Reset ---------- */
+  /* ---------- Pneumatics lab (iframe): Three.js (~1 MB) loads only when the lab comes near the screen ---------- */
   var labBox = document.getElementById("lab-box");
   var lab = document.getElementById("lab");
-  if (labBox && lab) {
-    var enterFull = function () {
-      labBox.classList.add("max");
-      document.documentElement.classList.add("lab-open");
-      try { var p = labBox.requestFullscreen && labBox.requestFullscreen(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
-    };
-    var exitFull = function () {
-      labBox.classList.remove("max");
-      document.documentElement.classList.remove("lab-open");
-      try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
-    };
-    var on = function (id, fn) { var el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
-    on("btn-lab-full", enterFull);
-    on("btn-lab-exit", exitFull);
-    on("btn-lab-reset", function () { lab.contentWindow.postMessage({ type: "lab-reset" }, "*"); });
-    document.addEventListener("fullscreenchange", function () {
-      if (!document.fullscreenElement && labBox.classList.contains("max")) exitFull();
-    });
+  var labSrc = lab && lab.getAttribute("data-src");
+  if (labBox && labSrc) {
+    var loadLab = function () { if (!lab.getAttribute("src")) lab.setAttribute("src", labSrc); };
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { loadLab(); io.disconnect(); } }, { rootMargin: "800px 0px" });
+      io.observe(labBox);
+    } else loadLab();
   }
 
   /* ---------- Circuit diagram (iframe): follows the height of its content ---------- */
   var c2d = document.getElementById("c2d");
   if (c2d) {
     window.addEventListener("message", function (e) {
-      if (e.source === c2d.contentWindow && e.data && e.data.type === "c2d-height" && e.data.h > 200) c2d.style.height = Math.ceil(e.data.h) + "px";
+      if (e.source === c2d.contentWindow && e.origin === location.origin && e.data && e.data.type === "c2d-height" && e.data.h > 200) c2d.style.height = Math.ceil(e.data.h) + "px";
     });
   }
 

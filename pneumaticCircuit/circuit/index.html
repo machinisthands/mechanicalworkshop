@@ -113,7 +113,6 @@ const L={
  sa:{name:'Single acting cylinder',w:170,h:50,ports:{A:[10,50,0,1]}},
  da:{name:'Double acting cylinder',w:170,h:50,ports:{A:[10,50,0,1],B:[92,50,0,1]}},
  pbg:{name:'3/2 push button valve',w:150,h:76,ports:{'2':[80,0,0,-1],'1':[80,64,0,1]}},
- pbr:{name:'3/2 push button valve (red)',w:150,h:76,ports:{'2':[80,0,0,-1],'1':[80,64,0,1]}},
  v52dp:{name:'5/2 double pilot valve',w:270,h:76,ports:{'4':[130,0,0,-1],'2':[170,0,0,-1],'1':[150,64,0,1],'14':[0,32,-1,0],'12':[270,32,1,0]}}
 };
 // the parts each job uses (the drawer offers only these)
@@ -146,7 +145,7 @@ function draw(p){
    +ln(`M${A+60} 37H${A+71}L${A+74.5} 44L${A+78} 37H${A+88}M${A+60} 48H${A+88}M${A+88} 32V53`)+'</g>'
    +blue(on('4'),()=>ln('M100 0V12'))+blue(on('2'),()=>ln('M140 0V12'))+blue(on('1'),()=>ln('M120 52V64'))+sil(100)+sil(140);
  }
- if(p.t==='pbg'||p.t==='pbr'){ // 3/2 push button valve, spring return, normally closed: released square (2→3) sits on the ports, pressing shifts it 40
+ if(p.t==='pbg'){ // 3/2 push button valve, spring return, normally closed: released square (2→3) sits on the ports, pressing shifts it 40
   const o=s?40:0, L1=30, R1=70;
   g=`<g transform="translate(${o},0)">`+box(L1,12,40,40)+box(R1,12,40,40)
    +blue(s&&on('1'),()=>arrow(L1+10,52,L1+10,12))+tee(L1+30,52)
@@ -220,7 +219,7 @@ function simulate(dt){
  for(const p of parts){const id=p.id+'.';
   if(p.t==='v32'){if(p.state)u(id+'1',id+'2');else vents.push(id+'2');}
   if(p.t==='v52'||p.t==='v52dp'){if(p.state)u(id+'1',id+'4'),vents.push(id+'2');else u(id+'1',id+'2'),vents.push(id+'4');}
-  if(p.t==='pbg'||p.t==='pbr'){if(p.state)u(id+'1',id+'2');else vents.push(id+'2');}}
+  if(p.t==='pbg'){if(p.state)u(id+'1',id+'2');else vents.push(id+'2');}}
  const open=[];
  for(const p of parts)for(const k in L[p.t].ports){const r=p.id+'.'+k;if(!lines.some(l=>l.a===r||l.b===r)&&!p.plugs[k])(PILOT(k)?vents:open).push(r);}
  for(const p of parts)if(p.t==='comp')src.set(f(p.id+'.out'),6);
@@ -240,7 +239,7 @@ function render(leaks=[]){
  let h=`<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e7ecf2"/></pattern></defs><rect x="-3000" y="-3000" width="6000" height="6000" fill="url(#grid)"/>`;
  lines.forEach((l,i)=>{const on=mode==='sim'&&(P[l.a]||0)>0.2,r=pts(route(l.a,l.b)),s=sel&&sel.line===i;
   h+=`<polyline points="${r}" fill="none" stroke="${s?'#b8673a':on?BLUE:INK}" stroke-width="${on?3.2:s?3:SW}" stroke-linejoin="round"/>`;});
- for(const p of parts)h+=`<g data-part="${p.id}" transform="translate(${p.x},${p.y})" style="cursor:${mode==='sim'?(p.t==='v32'||p.t==='v52'||p.t==='pbg'||p.t==='pbr'?'pointer':'default'):tool?'crosshair':'grab'}"><rect width="${L[p.t].w}" height="${L[p.t].h}" fill="transparent"/>${draw(p)}${sel&&sel.part===p.id?`<rect x="-6" y="-6" width="${L[p.t].w+12}" height="${L[p.t].h+12}" fill="none" stroke="#b8673a" stroke-dasharray="5 4"/>`:''}</g>`;
+ for(const p of parts)h+=`<g data-part="${p.id}" transform="translate(${p.x},${p.y})" style="cursor:${mode==='sim'?(p.t==='v32'||p.t==='v52'||p.t==='pbg'?'pointer':'default'):tool?'crosshair':'grab'}"><rect width="${L[p.t].w}" height="${L[p.t].h}" fill="transparent"/>${draw(p)}${sel&&sel.part===p.id?`<rect x="-6" y="-6" width="${L[p.t].w+12}" height="${L[p.t].h+12}" fill="none" stroke="#b8673a" stroke-dasharray="5 4"/>`:''}</g>`;
  for(const p of parts)if(p.t==='v32'&&JOB==='gate'){const ref=p.id+'.2',n=lines.filter(l=>l.a===ref||l.b===ref).length;if(n>1){const q=portXY(ref),on=mode==='sim'&&(P[ref]||0)>0.2;h+=`<circle cx="${q.x}" cy="${q.y-14}" r="4.5" fill="${on?BLUE:INK}"/>`;}}
  if(mode==='draw'&&!tool)lines.forEach((l,i)=>{h+=`<polyline data-line="${i}" points="${pts(route(l.a,l.b).slice(1,4))}" fill="none" stroke="transparent" stroke-width="16"/>`;});
  if(wire&&pick){const a=portXY(pick),e=wire.snap?portXY(wire.snap):wire.cur;
@@ -276,7 +275,7 @@ const pt=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getSc
 function connect(a,b){save();lines.push({a,b});pick=null;wire=null;}
 svg.addEventListener('pointerdown',e=>{if(mode==='view'&&tool!=='plug')return;const m=pt(e),t=e.target,g=t.closest('[data-part]'),line=t.dataset.line;
  if(mode==='sim'&&tool!=='plug'){if(g){const p=parts.find(q=>q.id==g.dataset.part);if(p.t==='v32'||p.t==='v52')p.state^=1;
-   else if(p.t==='pbg'||p.t==='pbr'){p.state=1;held=p;svg.setPointerCapture(e.pointerId);}   // a push button works only while it is held down
+   else if(p.t==='pbg'){p.state=1;held=p;svg.setPointerCapture(e.pointerId);}   // a push button works only while it is held down
    else if(p.t==='v52dp')msg.textContent='This valve is changed over by air from the push buttons';}return;}
  if(tool==='plug'){const r=nearest(m,true);if(!r){setTool(null);return;}const [id,k]=r.split('.'),p=parts.find(q=>q.id==id);save();p.plugs[k]=!p.plugs[k];setTool(null);msg.textContent=p.plugs[k]?'Plug fitted':'Plug taken out';return;}
  if(tool==='line'){
@@ -319,7 +318,7 @@ document.getElementById('undo').onclick=()=>{const t=hist.pop();if(!t)return;red
 document.getElementById('redo').onclick=()=>{const t=redo.pop();if(!t)return;hist.push(snap());restore(t);};
 document.getElementById('clear').onclick=()=>{save();if(mode!=='draw')setMode('draw');parts=[];lines=[];sel=null;pick=null;wire=null;setExp('');fit();status([]);};
 new ResizeObserver(()=>fit()).observe(svg);
-const tellHeight=()=>{try{parent.postMessage({type:'c2d-height',h:document.documentElement.scrollHeight},'*');}catch(e){}};
+const tellHeight=()=>{try{parent.postMessage({type:'c2d-height',h:document.documentElement.scrollHeight},location.origin);}catch(e){}};
 new ResizeObserver(tellHeight).observe(document.body);
 let last=performance.now();
 let onScreen=true;if('IntersectionObserver' in window)new IntersectionObserver(e=>{onScreen=e[0].isIntersecting;}).observe(document.body);

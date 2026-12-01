@@ -1,5 +1,5 @@
 // Panel, toast, alarm and tooltip helpers
-import { info } from './i18n.js?v=20261201r';
+import { info } from './i18n.js?v=20261201v';
 
 const $ = (id) => document.getElementById(id);
 
