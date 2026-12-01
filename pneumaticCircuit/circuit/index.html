@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 html,body{background:transparent}
 h1{font:700 clamp(30px,4vw,44px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px;text-wrap:balance}
 .sub{color:var(--muted);margin:0 0 14px;max-width:70ch}
-.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin-bottom:12px}.grp{display:flex;flex-direction:column;gap:4px}.grp-l{font:600 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.grp-row{display:flex;gap:8px;flex-wrap:wrap}.bar button:disabled{opacity:.4;cursor:default}.seg button+button{border-left:1px solid var(--line)}.seg button.on{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}.grp{display:flex;flex-direction:column;gap:4px}.grp-l{font:600 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.grp-row{display:flex;gap:8px;flex-wrap:wrap}.bar button:disabled{opacity:.4;cursor:default}.seg button+button{border-left:1px solid var(--line)}.seg button.on{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
 .seg button{border:0;border-radius:0}
 button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -64,12 +64,12 @@ button.warn{color:var(--red)}
 <main class="band">
 
 <div class="bar">
-  <div class="grp"><span class="grp-l" id="mode-l">Mode</span>
-    <div class="grp-row" role="group" aria-labelledby="mode-l"><button id="mDraw" aria-pressed="false">✎ Draw</button><button id="mSim" aria-pressed="false">▶ Simulate</button></div></div>
-  <div class="grp"><span class="grp-l" id="exp-l">Experiment</span>
-    <div class="seg" role="group" aria-labelledby="exp-l"><button id="expSA" aria-pressed="false">Single acting</button><button id="expDA" aria-pressed="false">Double acting</button></div></div>
-  <div class="grp"><span class="grp-l" id="edit-l">Edit</span>
-    <div class="grp-row" role="group" aria-labelledby="edit-l"><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="clear" class="warn">Clear</button></div></div>
+  <div class="grp">
+    <div class="grp-row" role="group" aria-label="Mode"><button id="mDraw" aria-pressed="false">✎ Draw</button><button id="mSim" aria-pressed="false">▶ Simulate</button></div></div>
+  <div class="grp">
+    <div class="seg" role="group" aria-label="Experiment"><button id="expSA" aria-pressed="false">Single acting</button><button id="expDA" aria-pressed="false">Double acting</button></div></div>
+  <div class="grp">
+    <div class="grp-row" role="group" aria-label="Edit"><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="clear" class="warn">Clear</button></div></div>
 </div>
 <div class="tools" id="tools">
   <button id="tLine">⟋ Line</button>
