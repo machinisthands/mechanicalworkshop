@@ -138,7 +138,7 @@
 </section>
 <section class="wrap" aria-labelledby="ops-h">
 <h2 id="ops-h">Tool &amp; Machining Sequence</h2>
-<p>This job uses one tool only. T1 engraves the profile 0.05 mm deep on the top of the plate.</p>
+<p>This job uses one tool only. T1 engraves the figure 0.05 mm deep on the top of the plate.</p>
 <ol class="ops">
 <li><h3>01. Engraving</h3><p>Tool: T1 – Engraving tool, single flute with a sharp point (<code>T1 M06</code>)<br>Work zero G54, mm (G21), absolute (G90), no cutter radius compensation (G40)<br>Spindle: M03 S1500<br>Coolant ON: M08<br>Down to the depth: G01 Z-0.05 F100<br>Engraving feed: F300</p></li>
 </ol>
@@ -150,14 +150,14 @@
 <h3>Why it looks like milk</h3>
 <p>Soluble oil contains an emulsifier. When it is mixed into water, the oil breaks up into very small drops that stay spread through the water. These drops scatter the light, so the mixture turns milky white. This mixture is called an emulsion.</p>
 <h3>What the coolant does</h3>
-<ul class="cool-list"><li><b>Cools:</b> the water carries the heat away from the tool tip and the work, so the tool lasts longer and the size stays correct.</li><li><b>Lubricates:</b> the oil reduces the friction between the chip and the tool, which gives a better surface finish.</li><li><b>Flushes:</b> it washes the chips away from the cutting zone.</li><li><b>Stops rust</b> on the work and the machine.</li></ul>
+<ul class="cool-list"><li><b>Cools:</b> the water carries the heat away from the tool tip and the work, so the tool lasts longer and the size stays correct.</li><li><b>Lubricates:</b> the oil reduces the friction between the chip and the tool, which gives a better surface finish.</li><li><b>Flushes:</b> it washes the chips away from the cutting zone.</li><li><b>Protects:</b> it stops rust on the work and the machine.</li></ul>
 </section>
 <!-- /coolant -->
 <section class="wrap notes" aria-labelledby="codes-h">
 <h2 id="codes-h">G &amp; M Codes</h2>
 <p class="notes-lead">The codes for this machine.</p>
 <h3>Preparatory functions (G codes)</h3>
-<dl class="codes"><dt>G00</dt><dd>Rapid positioning</dd><dt>G01</dt><dd>Linear interpolation</dd><dt>G02</dt><dd>Circular interpolation, clockwise (CW)</dd><dt>G03</dt><dd>Circular interpolation, counter-clockwise (CCW)</dd><dt>G20</dt><dd>Dimensions in inches</dd><dt>G21</dt><dd>Dimensions in mm</dd><dt>G28</dt><dd>Return to home</dd><dt>G40</dt><dd>No cutter radius compensation</dd><dt>G41</dt><dd>Cutter radius compensation – left</dd><dt>G42</dt><dd>Cutter radius compensation – right</dd><dt>G54–G57</dt><dd>Work zero (zero offset)</dd><dt>G90</dt><dd>Absolute dimensions</dd><dt>G91</dt><dd>Incremental dimensions</dd></dl>
+<dl class="codes"><dt>G00</dt><dd>Rapid positioning</dd><dt>G01</dt><dd>Linear interpolation</dd><dt>G02</dt><dd>Circular interpolation, clockwise (CW)</dd><dt>G03</dt><dd>Circular interpolation, counter-clockwise (CCW)</dd><dt>G20</dt><dd>Dimensions in inches</dd><dt>G21</dt><dd>Dimensions in mm</dd><dt>G28</dt><dd>Return to home</dd><dt>G40</dt><dd>No cutter radius compensation</dd><dt>G41</dt><dd>Cutter radius compensation – left</dd><dt>G42</dt><dd>Cutter radius compensation – right</dd><dt>G43</dt><dd>Tool length compensation (with H)</dd><dt>G54–G59</dt><dd>Work zero (work offset)</dd><dt>G90</dt><dd>Absolute dimensions</dd><dt>G91</dt><dd>Incremental dimensions</dd></dl>
 <h3>Miscellaneous functions (M codes)</h3>
 <dl class="codes"><dt>M03</dt><dd>Spindle clockwise (CW)</dd><dt>M04</dt><dd>Spindle counter-clockwise (CCW)</dd><dt>M05</dt><dd>Spindle stop</dd><dt>M06</dt><dd>Tool change</dd><dt>M08</dt><dd>Coolant ON</dd><dt>M09</dt><dd>Coolant OFF</dd><dt>M30</dt><dd>Program end and reset</dd></dl>
 <h3>Other words</h3>
@@ -246,7 +246,7 @@ M30</code></pre>
 <label><input type="radio" name="q4" value="1"> <span>The work zero (zero offset)</span></label>
 <label><input type="radio" name="q4" value="2"> <span>Dimensions in mm</span></label>
 <label><input type="radio" name="q4" value="3"> <span>Absolute dimensions</span></label>
-<p class="viva-why" hidden>G54 – G57 are the work zero (zero offset) pages. G54 uses the part zero taken in the work offset step.</p></fieldset>
+<p class="viva-why" hidden>G54–G59 are the work offsets (work zero). G54 uses the part zero taken in the work offset step.</p></fieldset>
 <fieldset class="viva-q" data-answer="1"><legend><span class="viva-n">5.</span> In <code>G01 Z-0.05 F100</code>, how deep is the engraving?</legend>
 <label><input type="radio" name="q5" value="0"> <span>0.5 mm</span></label>
 <label><input type="radio" name="q5" value="1"> <span>0.05 mm</span></label>

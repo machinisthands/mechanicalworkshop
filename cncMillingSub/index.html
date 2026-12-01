@@ -140,7 +140,7 @@
 <h2 id="ops-h">Tool &amp; Machining Sequence</h2>
 <p>This job uses one tool only. T1 mills around the profile, 0.25 mm deeper on each pass, until the step is 1 mm deep.</p>
 <ol class="ops">
-<li><h3>01. Profile Milling with a Sub Program</h3><p>Tool: T1 – Ø10 end mill, 4 flutes, coated (<code>T1 M06</code>)<br>Work zero G54, no cutter radius compensation (G40), absolute (G90), mm (G21)<br>Spindle: M03 S1500<br>Coolant ON: M08<br>Sub program N1 run four times: M97 P1 L4<br>Each pass 0.25 mm deeper (G91 G01 Z-0.25) – 1 mm in all<br>Cutter radius compensation left: G41 D01, off again with G40<br>Feed: F300</p></li>
+<li><h3>01. Profile Milling with a Sub Program</h3><p>Tool: T1 – Ø10 end mill, 4 flutes, coated (<code>T1 M06</code>)<br>Work zero G54, cutter compensation cancelled at the start (G40), absolute (G90), mm (G21)<br>Spindle: M03 S1500<br>Coolant ON: M08<br>Sub program N1 run four times: M97 P1 L4<br>Each pass 0.25 mm deeper (G91 G01 Z-0.25) – 1 mm in all<br>Cutter radius compensation left: G41 D01, off again with G40<br>Feed: F300</p></li>
 </ol>
 </section>
 <!-- coolant -->
@@ -150,18 +150,18 @@
 <h3>Why it looks like milk</h3>
 <p>Soluble oil contains an emulsifier. When it is mixed into water, the oil breaks up into very small drops that stay spread through the water. These drops scatter the light, so the mixture turns milky white. This mixture is called an emulsion.</p>
 <h3>What the coolant does</h3>
-<ul class="cool-list"><li><b>Cools:</b> the water carries the heat away from the tool tip and the work, so the tool lasts longer and the size stays correct.</li><li><b>Lubricates:</b> the oil reduces the friction between the chip and the tool, which gives a better surface finish.</li><li><b>Flushes:</b> it washes the chips away from the cutting zone.</li><li><b>Stops rust</b> on the work and the machine.</li></ul>
+<ul class="cool-list"><li><b>Cools:</b> the water carries the heat away from the tool tip and the work, so the tool lasts longer and the size stays correct.</li><li><b>Lubricates:</b> the oil reduces the friction between the chip and the tool, which gives a better surface finish.</li><li><b>Flushes:</b> it washes the chips away from the cutting zone.</li><li><b>Protects:</b> it stops rust on the work and the machine.</li></ul>
 </section>
 <!-- /coolant -->
 <section class="wrap notes" aria-labelledby="codes-h">
 <h2 id="codes-h">G &amp; M Codes</h2>
 <p class="notes-lead">The codes for this machine.</p>
 <h3>Preparatory functions (G codes)</h3>
-<dl class="codes"><dt>G00</dt><dd>Rapid positioning</dd><dt>G01</dt><dd>Linear interpolation</dd><dt>G02</dt><dd>Circular interpolation, clockwise (CW)</dd><dt>G03</dt><dd>Circular interpolation, counter-clockwise (CCW)</dd><dt>G20</dt><dd>Dimensions in inches</dd><dt>G21</dt><dd>Dimensions in mm</dd><dt>G28</dt><dd>Return to home</dd><dt>G40</dt><dd>No cutter radius compensation</dd><dt>G41</dt><dd>Cutter radius compensation – left</dd><dt>G42</dt><dd>Cutter radius compensation – right</dd><dt>G54–G57</dt><dd>Work zero (zero offset)</dd><dt>G90</dt><dd>Absolute dimensions</dd><dt>G91</dt><dd>Incremental dimensions</dd></dl>
+<dl class="codes"><dt>G00</dt><dd>Rapid positioning</dd><dt>G01</dt><dd>Linear interpolation</dd><dt>G02</dt><dd>Circular interpolation, clockwise (CW)</dd><dt>G03</dt><dd>Circular interpolation, counter-clockwise (CCW)</dd><dt>G20</dt><dd>Dimensions in inches</dd><dt>G21</dt><dd>Dimensions in mm</dd><dt>G28</dt><dd>Return to home</dd><dt>G40</dt><dd>No cutter radius compensation</dd><dt>G41</dt><dd>Cutter radius compensation – left</dd><dt>G42</dt><dd>Cutter radius compensation – right</dd><dt>G43</dt><dd>Tool length compensation (with H)</dd><dt>G54–G59</dt><dd>Work zero (work offset)</dd><dt>G90</dt><dd>Absolute dimensions</dd><dt>G91</dt><dd>Incremental dimensions</dd></dl>
 <h3>Miscellaneous functions (M codes)</h3>
 <dl class="codes"><dt>M00</dt><dd>Program stop</dd><dt>M01</dt><dd>Optional stop</dd><dt>M02</dt><dd>Program end without reset</dd><dt>M03</dt><dd>Spindle clockwise (CW)</dd><dt>M04</dt><dd>Spindle counter-clockwise (CCW)</dd><dt>M05</dt><dd>Spindle stop</dd><dt>M06</dt><dd>Tool change</dd><dt>M08</dt><dd>Coolant ON</dd><dt>M09</dt><dd>Coolant OFF</dd><dt>M30</dt><dd>Program end with reset</dd><dt>M97</dt><dd>Local sub program call</dd><dt>M99</dt><dd>Sub program return</dd></dl>
 <h3>Other words</h3>
-<dl class="codes"><dt>N</dt><dd>Sequence or block number</dd><dt>T</dt><dd>Tool selection</dd><dt>S</dt><dd>Spindle speed in rpm</dd><dt>F</dt><dd>Feed in mm/min</dd><dt>R</dt><dd>Radius of circle</dd><dt>P</dt><dd>Program line number (go to N…)</dd><dt>L</dt><dd>Repeats of the sub program call</dd><dt>D</dt><dd>Tool diameter offset number. The diameter is entered on the Offset page, in the Diameter column.</dd></dl>
+<dl class="codes"><dt>N</dt><dd>Sequence or block number</dd><dt>T</dt><dd>Tool selection</dd><dt>S</dt><dd>Spindle speed in rpm</dd><dt>F</dt><dd>Feed in mm/min</dd><dt>R</dt><dd>Radius of circle</dd><dt>P</dt><dd>With M97: the block number (N…) where the sub program starts</dd><dt>L</dt><dd>Repeats of the sub program call</dd><dt>D</dt><dd>Tool diameter offset number. The diameter is entered on the Offset page, in the Diameter column.</dd></dl>
 <h3>M97 / M99 – Sub program</h3>
 <p>A <b>sub program</b> is a group of blocks written once and run as many times as needed. Here the profile has to be cut four times, each time a little deeper, so it is written only once, as a sub program after M30, and called four times.</p>
 <dl class="codes"><dt>M97</dt><dd>Calls a sub program inside the same program (a local sub program)</dd><dt>P1</dt><dd>The sub program starts at block N1</dd><dt>L4</dt><dd>Run it 4 times</dd><dt>M99</dt><dd>End of the sub program: go back to the main program, to the block after M97</dd></dl>
