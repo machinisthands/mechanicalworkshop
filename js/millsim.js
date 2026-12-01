@@ -130,10 +130,22 @@
     </div>
     <div class="sim-dro" aria-live="off"><span>X <b class="d-x">–</b></span><span>Y <b class="d-y">–</b></span><span>Z <b class="d-z">–</b></span><span class="d-t">T–</span><span class="d-s"></span><span class="d-f"></span><span class="d-msg"></span></div>
     <div class="sim-cols">
-      <ol class="sim-code" aria-label="CNC program – tap a cutting block to see it on the top view"></ol>
+      <div class="sim-codebox"><div class="code-head"><b>Program</b><button type="button" class="sim-btn code-copy" aria-label="Copy the whole program">⧉ Copy</button></div><ol class="sim-code" aria-label="CNC program – tap a cutting block to see it on the top view"></ol></div>
       <figure class="sim-prof"><svg class="sim-svg" aria-label="Top view of the plate – tap a line to find its block"></svg><figcaption>Top view – tap a line here or a block in the program</figcaption></figure>
     </div>`;
   pre.hidden = true;
+
+  /* ---------- copy the whole program (one tap) ---------- */
+  const copyBtn = host.querySelector('.code-copy');
+  copyBtn.addEventListener('click', () => {
+    const text = pre.textContent.replace(/\s+$/, '') + '\n';
+    const done = (ok) => { copyBtn.textContent = ok ? '✓ Copied' : 'Copy failed'; setTimeout(() => { copyBtn.textContent = '⧉ Copy'; }, 1800); };
+    const fallback = () => {
+      const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } ta.remove(); done(ok);
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => done(true), fallback); else fallback();
+  });
   const $ = (s) => host.querySelector(s);
   const codeOl = $('.sim-code'), svg = $('.sim-svg');
   SRC.forEach((l, i) => {
