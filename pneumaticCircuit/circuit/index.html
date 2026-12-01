@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 html,body{background:transparent}
 h1{font:700 clamp(30px,4vw,44px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px;text-wrap:balance}
 .sub{color:var(--muted);margin:0 0 14px;max-width:70ch}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin-bottom:12px}.grp{display:flex;flex-direction:column;gap:4px}.grp-l{font:600 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.grp-row{display:flex;gap:8px}.seg button+button{border-left:1px solid var(--line)}.seg button.on{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}.exp-sel{font:600 15px Inter,sans-serif;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;max-width:100%}.exp-sel option{background:var(--card);color:var(--ink)}.exp-sel:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
 .seg button{border:0;border-radius:0}
 button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -46,10 +46,7 @@ button.warn{color:var(--red)}
 .sheetwrap.edit{touch-action:none}
 #sheet{display:block;width:100%;height:auto;aspect-ratio:3/2;user-select:none}
 @media(max-width:600px){#sheet{aspect-ratio:4/5}}
-.exp{display:inline-flex;align-items:center;gap:8px;font:600 14px Inter,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 4px 0 12px;min-height:40px}
-.exp select{font:600 15px Inter,sans-serif;min-height:36px;border:0;background:var(--card);color:var(--ink);padding:0 6px}
 /* the open list follows the theme too (it was white text on white in dark mode) */
-.exp option{background:var(--card);color:var(--ink)}
 .msg{margin-top:8px;font:600 14px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 .msg.bad{color:#fff;background:var(--red);border-color:var(--red)}
 .status{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
@@ -67,11 +64,12 @@ button.warn{color:var(--red)}
 <main class="band">
 
 <div class="bar">
-  <div class="seg" role="group" aria-label="Mode"><button id="mDraw">✎ Draw</button><button id="mSim">▶ Simulate</button></div>
-  <label class="exp">Experiment
-    <select id="exp"><option value="">Choose…</option><option value="sa">Bus door – single acting</option><option value="da">Bus door – double acting</option></select></label>
-  <button id="undo">↶ Undo</button>
-  <button id="clear" class="warn">Clear</button>
+  <div class="grp"><span class="grp-l" id="mode-l">Mode</span>
+    <div class="seg" role="group" aria-labelledby="mode-l"><button id="mDraw" aria-pressed="false">✎ Draw</button><button id="mSim" aria-pressed="false">▶ Simulate</button></div></div>
+  <div class="grp"><label class="grp-l" for="exp">Experiment</label>
+    <select id="exp" class="exp-sel"><option value="">Choose…</option><option value="sa">Bus door – single acting</option><option value="da">Bus door – double acting</option></select></div>
+  <div class="grp"><span class="grp-l">Edit</span>
+    <div class="grp-row"><button id="undo">↶ Undo</button><button id="clear" class="warn">Clear</button></div></div>
 </div>
 <div class="tools" id="tools">
   <button id="tLine">⟋ Line</button>
@@ -265,7 +263,7 @@ function setMode(m){mode=m;pick=null;wire=null;sel=null;
  if(m!=='draw'){openDrawer(false);tool=null;document.getElementById('tLine').classList.remove('on');}
  svg.parentElement.classList.toggle('edit',m==='draw');
  document.getElementById('tab').hidden=m==='view';for(const p of parts){p.state=0;p.pos=0;}
- document.getElementById('mDraw').classList.toggle('on',m==='draw');document.getElementById('mSim').classList.toggle('on',m==='sim');render();status([]);}
+ for(const [id,v] of [['mDraw','draw'],['mSim','sim']]){const b=document.getElementById(id);b.classList.toggle('on',m===v);b.setAttribute('aria-pressed',String(m===v));}render();status([]);}
 document.getElementById('mDraw').onclick=()=>setMode(mode==='draw'?'view':'draw');
 document.getElementById('mSim').onclick=()=>setMode(mode==='sim'?'view':'sim');
 // the parts of the two bus door circuits, laid out as in the drawing
