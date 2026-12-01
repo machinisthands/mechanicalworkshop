@@ -154,7 +154,7 @@ p { margin: 0 0 1rem; }
    Job page
    ========================================================================== */
 
-.job > section, .job > header { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+.job > section, .job > header { padding-top: .75rem; padding-bottom: .75rem; }
 .job > header { padding-top: .5rem; padding-bottom: .25rem; }
 .job > header + section { padding-top: .75rem; }
 .job .intro p:last-child { margin-bottom: 0; }
