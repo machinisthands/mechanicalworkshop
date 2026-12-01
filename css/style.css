@@ -533,6 +533,7 @@ html.sheet-open { overflow: hidden; }
 .edm-task { margin-top: 22px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: var(--radius); }
 .edm-task h3 { margin: 0 0 6px; }
 .edm-task p { margin: 0 0 10px; }
+.edm-task > ol { margin: 0; }
 .edm-task .edm-fig { margin: 0; }
 @media (max-width: 560px) { .edm-pair { grid-template-columns: 1fr; } }
 /* ==== Front page: notes under the group headings ==== */
