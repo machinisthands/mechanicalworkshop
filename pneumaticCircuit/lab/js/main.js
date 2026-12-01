@@ -858,12 +858,18 @@ function loop() {
   uiTimer += dt;
   if (uiTimer > 0.1) { uiTimer = 0; updateStatus(); }
 
-  controls.update();
-  renderer.render(scene, camera);
-  labelRenderer.render(scene, camera);
+  // Draw the 3D scene only while the lab is on the screen: when the page is scrolled away from it
+  // (or the tab is hidden) the simulation keeps running, but nothing is drawn – the page stays smooth.
+  if (labOnScreen || first) {
+    controls.update();
+    renderer.render(scene, camera);
+    labelRenderer.render(scene, camera);
+  }
   if (first) { first = false; $('loading').classList.add('hidden'); }
   requestAnimationFrame(loop);
 }
+let labOnScreen = true;
+if ('IntersectionObserver' in window) new IntersectionObserver((en) => { labOnScreen = en[0].isIntersecting; }).observe(host);
 loop();
 
 // ഡീബഗ്/ടെസ്റ്റിങ്ങിന്

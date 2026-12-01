@@ -12,9 +12,9 @@
    COLOUR and TYPE: site copper accent, white paper, pressure blue #1f63c6; Barlow Condensed titles + Inter.
    LAYOUT: modest title, mode switch + parts strip, sheet, short how-to beside/below. */
 :root{color-scheme:light dark;--bg:transparent;--card:light-dark(#fff,#211E22);--ink:light-dark(#1d1b1f,#F3F1EE);--muted:light-dark(#6a6470,#A3A097);--line:light-dark(#ddd6cc,#36313A);--copper:#B9805F;--blue:#1f63c6;--red:#d33b2c}
-@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(../lab/fonts/inter-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(../lab/fonts/inter-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(../lab/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(../../fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(../../fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(../../fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -285,7 +285,9 @@ new ResizeObserver(()=>fit()).observe(svg);
 const tellHeight=()=>{try{parent.postMessage({type:'c2d-height',h:document.documentElement.scrollHeight},'*');}catch(e){}};
 new ResizeObserver(tellHeight).observe(document.body);
 let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(mode==='sim'){const lk=simulate(dt);render(lk);status(lk);}requestAnimationFrame(loop);}
+let onScreen=true;if('IntersectionObserver' in window)new IntersectionObserver(e=>{onScreen=e[0].isIntersecting;}).observe(document.body);
+// in Simulate the sheet is redrawn every frame – only while it is on the screen
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(mode==='sim'){const lk=simulate(dt);if(onScreen){render(lk);status(lk);}}requestAnimationFrame(loop);}
 setExp('da');experiment(false);hist=[];redo=[];urBtns();requestAnimationFrame(loop);
 }
 </script>

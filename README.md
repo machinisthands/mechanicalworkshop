@@ -49,7 +49,7 @@ Pages, styles, scripts, images, models and documents each have one place:
 │                              draco/ decoder (WebAssembly + JavaScript fallback),
 │                              hdri/workshop.js (workshop reflections, Poly Haven CC0)
 ├── img/
-│   ├── logo.png               "MECHANICAL WORKSHOP" logo, all blue (#4872A1)
+│   ├── logo.webp              "MECHANICAL WORKSHOP" logo used on the pages (logo.png = original)
 │   ├── og-home.jpg            social preview of the front page (1200×630)
 │   ├── banner/                slideshow: 04, 05 (CNC Metalwork), 07 (chess set + India shape) –
 │   │                          NN.webp, NN-640.webp (phones), NN-light.webp, NN-light-640.webp (light mode)
