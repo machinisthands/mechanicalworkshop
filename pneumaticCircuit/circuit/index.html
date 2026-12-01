@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 html,body{background:transparent}
 h1{font:700 clamp(30px,4vw,44px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px;text-wrap:balance}
 .sub{color:var(--muted);margin:0 0 14px;max-width:70ch}
-.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin-bottom:12px}.grp{display:flex;flex-direction:column;gap:4px}.grp-l{font:600 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.grp-row{display:flex;gap:8px}.seg button+button{border-left:1px solid var(--line)}.seg button.on{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}.exp-sel{font:600 15px Inter,sans-serif;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;max-width:100%}.exp-sel option{background:var(--card);color:var(--ink)}.exp-sel:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin-bottom:12px}.grp{display:flex;flex-direction:column;gap:4px}.grp-l{font:600 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.grp-row{display:flex;gap:8px;flex-wrap:wrap}.bar button:disabled{opacity:.4;cursor:default}.seg button+button{border-left:1px solid var(--line)}.seg button.on{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
 .seg button{border:0;border-radius:0}
 button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -65,11 +65,11 @@ button.warn{color:var(--red)}
 
 <div class="bar">
   <div class="grp"><span class="grp-l" id="mode-l">Mode</span>
-    <div class="seg" role="group" aria-labelledby="mode-l"><button id="mDraw" aria-pressed="false">✎ Draw</button><button id="mSim" aria-pressed="false">▶ Simulate</button></div></div>
-  <div class="grp"><label class="grp-l" for="exp">Experiment</label>
-    <select id="exp" class="exp-sel"><option value="">Choose…</option><option value="sa">Bus door – single acting</option><option value="da">Bus door – double acting</option></select></div>
-  <div class="grp"><span class="grp-l">Edit</span>
-    <div class="grp-row"><button id="undo">↶ Undo</button><button id="clear" class="warn">Clear</button></div></div>
+    <div class="grp-row" role="group" aria-labelledby="mode-l"><button id="mDraw" aria-pressed="false">✎ Draw</button><button id="mSim" aria-pressed="false">▶ Simulate</button></div></div>
+  <div class="grp"><span class="grp-l" id="exp-l">Experiment</span>
+    <div class="seg" role="group" aria-labelledby="exp-l"><button id="expSA" aria-pressed="false">Single acting</button><button id="expDA" aria-pressed="false">Double acting</button></div></div>
+  <div class="grp"><span class="grp-l" id="edit-l">Edit</span>
+    <div class="grp-row" role="group" aria-labelledby="edit-l"><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="clear" class="warn">Clear</button></div></div>
 </div>
 <div class="tools" id="tools">
   <button id="tLine">⟋ Line</button>
@@ -156,9 +156,12 @@ function draw(p){
  return g;
 }
 // ---- state ----
-let parts=[],lines=[],nid=1,mode='view',pick=null,sel=null,tool=null,hist=[],wire=null,drag=null;
+let parts=[],lines=[],nid=1,mode='view',pick=null,sel=null,tool=null,hist=[],redo=[],wire=null,drag=null;
 const P={};
-const save=()=>{hist.push(JSON.stringify({parts,lines,nid}));if(hist.length>60)hist.shift();};
+let curExp='';
+const snap=()=>JSON.stringify({parts,lines,nid,exp:curExp});
+const urBtns=()=>{document.getElementById('undo').disabled=!hist.length;document.getElementById('redo').disabled=!redo.length;};
+const save=()=>{hist.push(snap());if(hist.length>60)hist.shift();redo=[];urBtns();};
 const portXY=(ref)=>{const [id,k]=ref.split('.'),p=parts.find(q=>q.id==id),d=L[p.t].ports[k];return {x:p.x+d[0],y:p.y+d[1],nx:d[2],ny:d[3]};};
 function route(a,b){const A=portXY(a),B=portXY(b),s=14,a1=[A.x+A.nx*s,A.y+A.ny*s],b1=[B.x+B.nx*s,B.y+B.ny*s];
  const mid=A.ny?[a1[0],b1[1]]:[b1[0],a1[1]];return [[A.x,A.y],a1,mid,b1,[B.x,B.y]];}
@@ -271,15 +274,19 @@ function experiment(single){save();parts=[];lines=[];nid=1;
  const c=add('comp',120,560),f=add('frl',190,440),s=add('v32',440,330),v=add('v52',220,170),y=add(single?'sa':'da',310,40);hist.pop();hist.pop();hist.pop();hist.pop();hist.pop();
  // only the parts are placed: the students draw the lines (and put in a plug) themselves
  setMode(mode==='draw'?'draw':'view');fit();}
-document.getElementById('exp').onchange=e=>{if(e.target.value)experiment(e.target.value==='sa');};
-document.getElementById('undo').onclick=()=>{const s=hist.pop();if(!s)return;({parts,lines,nid}=JSON.parse(s));sel=null;pick=null;wire=null;render();status([]);};
-document.getElementById('clear').onclick=()=>{save();if(mode!=='draw')setMode('draw');parts=[];lines=[];sel=null;pick=null;wire=null;document.getElementById('exp').value='';fit();status([]);};
+function setExp(v){curExp=v;for(const [id,k] of [['expSA','sa'],['expDA','da']]){const b=document.getElementById(id);b.classList.toggle('on',v===k);b.setAttribute('aria-pressed',String(v===k));}}
+document.getElementById('expSA').onclick=()=>{setExp('sa');experiment(true);urBtns();};
+document.getElementById('expDA').onclick=()=>{setExp('da');experiment(false);urBtns();};
+const restore=t=>{const o=JSON.parse(t);({parts,lines,nid}=o);setExp(o.exp||'');sel=null;pick=null;wire=null;render();status([]);urBtns();};
+document.getElementById('undo').onclick=()=>{const t=hist.pop();if(!t)return;redo.push(snap());restore(t);};
+document.getElementById('redo').onclick=()=>{const t=redo.pop();if(!t)return;hist.push(snap());restore(t);};
+document.getElementById('clear').onclick=()=>{save();if(mode!=='draw')setMode('draw');parts=[];lines=[];sel=null;pick=null;wire=null;setExp('');fit();status([]);};
 new ResizeObserver(()=>fit()).observe(svg);
 const tellHeight=()=>{try{parent.postMessage({type:'c2d-height',h:document.documentElement.scrollHeight},'*');}catch(e){}};
 new ResizeObserver(tellHeight).observe(document.body);
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(mode==='sim'){const lk=simulate(dt);render(lk);status(lk);}requestAnimationFrame(loop);}
-document.getElementById('exp').value='da';experiment(false);requestAnimationFrame(loop);
+setExp('da');experiment(false);hist=[];redo=[];urBtns();requestAnimationFrame(loop);
 }
 </script>
 </body>
