@@ -458,10 +458,11 @@ html.sheet-open { overflow: hidden; }
 .sim-dro .d-msg { flex-basis: 100%; color: var(--copper-light); }
 .sim-dro .d-msg:empty { display: none; }
 .sim-cols { display: grid; gap: 10px; }
+.sim-codebox { min-width: 0; }
 .code-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .code-head b { font-weight: 600; color: var(--heading); }
 .code-copy { min-height: 34px; padding: 0 12px; font-size: .9rem; }
-@media (min-width: 760px) { .sim-cols { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 760px) { .sim-cols { grid-template-columns: 1fr 1fr; } .sim-cols > .sim-prof { margin-top: 40px; } }
 .sim-code { margin: 0; padding: 6px 0; max-height: 320px; overflow: auto; list-style: none; counter-reset: ln; border: 1px solid var(--line); border-radius: var(--radius); background: var(--code);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; line-height: 1.55; position: relative; }
 .sim-code li { counter-increment: ln; padding: 0 10px 0 0; white-space: pre; color: var(--text); border-left: 3px solid transparent; }
