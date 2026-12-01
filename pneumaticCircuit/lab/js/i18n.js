@@ -1,5 +1,5 @@
 // Text shown in the lab (English only)
-import { CUT_IN, CUT_OUT } from './sim.js';
+import { CUT_IN, CUT_OUT } from './sim.js?v=20261201r';
 
 const S = {
   en: {
@@ -138,6 +138,21 @@ export const INFO = {
       sub: 'On ports 3 and 5 of the 5/2 valve',
       text: 'The exhaust air spreads out through thousands of tiny pores, so it slows down and makes much less noise.',
     },
+    valveDP: {
+      title: '5/2 Double pilot valve',
+      sub: '5 ports · 2 positions · operated by air (pilots 14 and 12) · memory',
+      text: 'Port 1 = supply, 2 & 4 = outputs to the cylinder, 3 & 5 = exhaust (with silencers). Air at pilot 14 changes it over to 1→4 (gate opens); air at pilot 12 changes it back to 1→2 (gate closes). With no air at either pilot it stays where it was, so a short press of a button is enough. If both pilots have air, it does not move.',
+    },
+    pushG: {
+      title: '3/2 Push button valve – green (open)',
+      sub: '3 ports · 2 positions · push button · spring return · normally closed',
+      text: 'Port 1 = supply from the manifold, port 2 = signal to pilot 14 of the 5/2 valve, port 3 = exhaust (silencer). Only while the button is held is 1 joined to 2. Let go and the spring pushes it back: port 2 exhausts and the pilot line empties.',
+    },
+    pushR: {
+      title: '3/2 Push button valve – red (close)',
+      sub: '3 ports · 2 positions · push button · spring return · normally closed',
+      text: 'Port 1 = supply from the manifold, port 2 = signal to pilot 12 of the 5/2 valve, port 3 = exhaust (silencer). Only while the button is held is 1 joined to 2. Let go and the spring pushes it back: port 2 exhausts and the pilot line empties.',
+    },
     cylinderSingle: {
       title: 'Single acting cylinder',
       sub: 'Air on one side only · spring return',
@@ -151,12 +166,24 @@ export const INFO = {
   },
 };
 
+// Parking gate job: texts that differ from the bus door (everything else is shared)
+const GATE = {
+  pageTitle: 'Pneumatics Lab 3D – Parking Gate',
+  help1: 'Pick a <b>10 mm</b> or <b>4 mm</b> tube at the bottom (the <b>Plug</b> closes an unused 4 mm port).',
+  help4: 'Open the <b>sliding valve</b>. Hold the <b>green button</b> to open the gate and the <b>red button</b> to close it.',
+  ttPushG: 'Green button – press and hold: gate opens',
+  ttPushR: 'Red button – press and hold: gate closes',
+  names: { compressor: 'Compressor', fr: 'FRL (Filter, Regulator, Lubricator)', slide: 'Sliding valve', manifold: 'Manifold', valve: '5/2 Double pilot valve', cylinder: 'Double acting cylinder', pushG: '3/2 Push button valve (green – open)', pushR: '3/2 Push button valve (red – close)' },
+};
+let job = 'door';
+export function setJob(j) { job = j; }
+
 let lang = 'en';
 
 export const getLang = () => lang;
 
 export function t(key, p = {}) {
-  const s = S[lang][key] ?? S.en[key] ?? key;
+  const s = (job === 'gate' ? GATE[key] : undefined) ?? S[lang][key] ?? S.en[key] ?? key;
   return typeof s === 'string' ? s.replace(/\{(\w+)\}/g, (_, n) => (p[n] ?? '')) : s;
 }
 
@@ -169,5 +196,6 @@ export function applyStatic() {
   document.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)));
   document.querySelectorAll('[data-i18n-html]').forEach((el) => (el.innerHTML = t(el.dataset.i18nHtml)));
   document.querySelectorAll('[data-i18n-title]').forEach((el) => (el.title = t(el.dataset.i18nTitle)));
-  document.querySelectorAll('[data-name]').forEach((el) => (el.textContent = S[lang].names[el.dataset.name]));
+  const names = job === 'gate' ? GATE.names : S[lang].names;
+  document.querySelectorAll('[data-name]').forEach((el) => (el.textContent = names[el.dataset.name]));
 }

@@ -1,6 +1,6 @@
 // നീല PU ട്യൂബ്: രണ്ട് പോർട്ടുകൾക്കിടയിൽ വളഞ്ഞു കിടക്കുന്നത്, അയഞ്ഞ അറ്റം തെറിക്കുന്നത്
 import * as THREE from 'three';
-import { pickable } from './materials.js';
+import { pickable } from './materials.js?v=20261201r';
 
 const BLUE = new THREE.Color(0x2a7de1);
 const RED = new THREE.Color(0xe53935);

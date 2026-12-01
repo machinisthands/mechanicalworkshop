@@ -1,7 +1,7 @@
 // പോർട്ടുകൾ: push-in fitting, ക്ലിക്ക് ചെയ്യാനുള്ള ഭാഗം, ഹൈലൈറ്റ്
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { M, mesh, pickable } from './materials.js';
+import { M, mesh, pickable } from './materials.js?v=20261201r';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const pickMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
@@ -24,6 +24,7 @@ export class Port {
     this.size = o.size;
     this.comp = o.comp;
     this.selfSealing = !!o.selfSealing;
+    this.pilot = !!o.pilot;   // a pilot port is a signal input: left open it does not let air out
     this.tube = null;      // ഘടിപ്പിച്ച ട്യൂബ്
     this.tubeEnd = -1;
     this.normal = new THREE.Vector3(...o.normal).normalize();

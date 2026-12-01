@@ -29,6 +29,8 @@ export class Sim {
     this.lever = 0;            // 0: 1→2, 4→5   1: 1→4, 2→3
     this.silencer = { 3: true, 5: true };
     this.cylType = 'double';   // 'double' or 'single' (spring return, rear port only)
+    this.job = 'door';         // 'door' (5/2 lever valve) or 'gate' (push buttons + 5/2 double pilot valve)
+    this.btn = { pushG: false, pushR: false };   // gate: push buttons held down
     this.cylPos = 0;           // 0 = പിന്നിൽ, 1 = മുന്നിൽ
     this.cylVel = 0;
     this.speed = 10;           // fixed time speed (10×)
@@ -63,11 +65,16 @@ export class Sim {
     for (const p of ports) {
       if (!p.enabled) continue;
       if (p.selfSealing) { if (p.tube) uf.union(p.id, 'MAN'); }
-      else if (!p.tube && !p.plugged) vents.push({ node: p.id, type: 'open', port: p, size: p.size });
+      else if (!p.tube && !p.plugged) vents.push(p.pilot ? { node: p.id, type: 'pilot' } : { node: p.id, type: 'open', port: p, size: p.size });
     }
     if (this.svOpen) uf.union('S.in', 'MAN');
     else vents.push({ node: 'MAN', type: 'exhaust', where: 'slide', size: 10 });
 
+    // gate: a push button joins 1→2 only while it is held; released, port 2 exhausts through its silencer (3)
+    if (this.job === 'gate') for (const k of ['G', 'R']) {
+      if (this.btn['push' + k]) uf.union(`P${k}.1`, `P${k}.2`);
+      else vents.push({ node: `P${k}.2`, type: 'exhaust', where: 'push' + k, size: 4 });
+    }
     if (this.lever === 0) { uf.union('V.1', 'V.2'); vents.push({ node: 'V.4', type: 'exhaust', where: 5, size: 4 }); }
     else { uf.union('V.1', 'V.4'); vents.push({ node: 'V.2', type: 'exhaust', where: 3, size: 4 }); }
     uf.union('Y.A', 'CAP');
@@ -111,6 +118,13 @@ export class Sim {
     this.events.length = 0;
     this.network();
 
+    // gate: the double pilot valve changes over only when one pilot has air and the other has none; it then stays (memory)
+    if (this.job === 'gate') {
+      const a = this.p('V.14'), b = this.p('V.12');
+      const want = a > 0.5 && b < 0.5 ? 1 : b > 0.5 && a < 0.5 ? 0 : this.lever;
+      if (want !== this.lever) { this.lever = want; this.events.push({ type: 'shift' }); }
+    }
+
     // Pressure switch
     if (this.live) {
       if (!this.motorOn && this.tankP <= CUT_IN) { this.motorOn = true; this.events.push({ type: 'motorStart' }); }
@@ -138,7 +152,7 @@ export class Sim {
         if (fed) { leak += P * 0.03; this.exhaustFlows.push(v); }
         continue;
       }
-      if (v.type === 'breather') continue;
+      if (v.type === 'breather' || v.type === 'pilot') continue;
       if (fed) leak += P * OPEN_LEAK[v.size];
       if (v.type === 'open') this.leaks.push(v);
     }

@@ -4,13 +4,19 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-import { buildBench, buildCompressor, buildFRL, buildSlideManifold, buildValve52, buildCylinder, buildWall } from './components.js';
-import { Tube } from './tube.js';
-import { Sim } from './sim.js';
-import { Sound } from './audio.js';
-import { UI } from './ui.js';
-import { DrainSpray, AirPuffs } from './effects.js';
-import { t as tr, info, applyStatic } from './i18n.js';
+import { buildBench, buildCompressor, buildFRL, buildSlideManifold, buildValve52, buildValve52DP, buildPushValve, buildCylinder, buildWall } from './components.js?v=20261201r';
+import { Tube } from './tube.js?v=20261201r';
+import { Sim } from './sim.js?v=20261201r';
+import { Sound } from './audio.js?v=20261201r';
+import { UI } from './ui.js?v=20261201r';
+import { DrainSpray, AirPuffs } from './effects.js?v=20261201r';
+import { t as tr, info, applyStatic, setJob } from './i18n.js?v=20261201r';
+
+// One lab, two jobs: ?job=door (bus door: 5/2 lever valve, single or double acting cylinder)
+// or ?job=gate (parking gate: green/red 3/2 push button valves and a 5/2 double pilot valve, double acting cylinder only)
+const JOB = new URLSearchParams(location.search).get('job') === 'gate' ? 'gate' : 'door';
+setJob(JOB);
+if (JOB !== 'gate') document.querySelectorAll('[data-job="gate"]').forEach((el) => el.remove());
 
 const $ = (id) => document.getElementById(id);
 const host = $('scene');
@@ -94,7 +100,9 @@ scene.add(sun);
 
 // ---------- ഉപകരണങ്ങൾ ----------
 buildBench(scene);
-const comps = [buildWall(), buildCompressor(), buildFRL(), buildSlideManifold(), buildValve52(), buildCylinder()];
+const comps = JOB === 'gate'
+  ? [buildWall(), buildCompressor(), buildFRL(), buildSlideManifold(), buildValve52DP(), buildPushValve('G'), buildPushValve('R'), buildCylinder()]
+  : [buildWall(), buildCompressor(), buildFRL(), buildSlideManifold(), buildValve52(), buildCylinder()];
 comps.forEach((c) => scene.add(c.group));
 const C = Object.fromEntries(comps.map((c) => [c.key, c]));
 
@@ -102,6 +110,8 @@ const app = { ports: comps.flatMap((c) => c.ports), tubes: [] };
 const portById = Object.fromEntries(app.ports.map((p) => [p.id, p]));
 
 const sim = new Sim(app);
+sim.job = JOB;
+if (JOB === 'gate') $('cylSeg').style.display = 'none';   // the gate has only the double acting cylinder
 const sound = new Sound();
 const ui = new UI();
 
@@ -159,7 +169,7 @@ function flyTo(pos, target, dur = 0.8) {
   fly = { t: 0, dur, p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target };
 }
 controls.addEventListener('start', () => (fly = null));
-const FOCUS_GROUP = { compressor: 'compressor', fr: 'frl', lub: 'frl', slide: 'manifold', manifold: 'manifold', valve: 'valve', silencer: 'valve', cylinder: 'cylinder' };
+const FOCUS_GROUP = { compressor: 'compressor', fr: 'frl', lub: 'frl', slide: 'manifold', manifold: 'manifold', valve: 'valve', silencer: 'valve', cylinder: 'cylinder', pushG: 'pushG', pushR: 'pushR' };
 function focusOn(key) {
   const comp = C[FOCUS_GROUP[key]];
   if (!comp) return;
@@ -429,7 +439,7 @@ function openComp(key) {
   if (key === 'slide') {
     ctl.push(ui.btn(sim.svOpen ? tr('svClose') : tr('svOpen'), () => toggleSlide(), sim.svOpen ? 'danger' : 'ok'));
   }
-  if (key === 'valve' || key === 'silencer') {
+  if (JOB === 'door' && (key === 'valve' || key === 'silencer')) {
     // one compact toggle for the lever; the arrow shows which way it is now
     ctl.push(ui.btn(tr('leverToggle') + (sim.lever === 0 ? ' ◀' : ' ▶'), () => setLever(sim.lever ? 0 : 1), 'primary'));
   }
@@ -454,7 +464,7 @@ function openTubePanel(t) {
 }
 
 // The cylinder's text follows the chosen type
-const infoKey = (key) => (key === 'cylinder' && sim.cylType === 'single' ? 'cylinderSingle' : key);
+const infoKey = (key) => (key === 'cylinder' && sim.cylType === 'single' ? 'cylinderSingle' : JOB === 'gate' && key === 'valve' ? 'valveDP' : key);
 
 // ---------- Single / double acting cylinder ----------
 function setCylType(type) {
@@ -513,6 +523,10 @@ function setLever(v) {
 let down = null;
 let knobDrag = null;
 let drainHold = false, drainUntil = 0;
+// gate: a push button is held down while the finger (or mouse) stays on it; a quick tap still holds it for a moment
+let held = null, heldSince = 0;
+function pressButton(key) { held = key; heldSince = performance.now(); sim.btn[key] = true; sound.click(); }
+function releaseButton() { if (!held) return; const k = held; held = null; setTimeout(() => { if (held !== k) sim.btn[k] = false; }, Math.max(0, 250 - (performance.now() - heldSince))); }
 renderer.domElement.addEventListener('pointerdown', (e) => {
   sound.unlock();
   down = { x: e.clientX, y: e.clientY, t: performance.now() };
@@ -525,10 +539,14 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   } else if (pick && pick.kind === 'control' && pick.action === 'drain') {
     drainHold = true;
     controls.enabled = false;
+  } else if (pick && pick.kind === 'control' && pick.action === 'push') {
+    pressButton(pick.comp);
+    controls.enabled = false;
   }
 });
 function endPointer() {
   if (drainHold) { drainHold = false; drainUntil = performance.now() + 250; }
+  releaseButton();
   controls.enabled = true;
   setTimeout(() => { knobDrag = null; }, 0);
 }
@@ -592,7 +610,7 @@ renderer.domElement.addEventListener('pointerleave', () => ui.showTooltip(null))
 function tooltipFor(pick) {
   if (!pick) return null;
   if (pick.kind === 'port') return pick.port.desc + (pick.port.tube ? tr('ttHasTube') : '');
-  if (pick.kind === 'control') return (pick.action === 'regulator' ? tr(C.frl.knobUp ? 'ttRegUp' : 'ttRegDown') : tr({ power: 'ttPower', mains: 'ttMains', slide: 'ttSlide', ball: 'ttBall', lever: 'ttLever', drain: 'ttDrain' }[pick.action]));
+  if (pick.kind === 'control') return (pick.action === 'regulator' ? tr(C.frl.knobUp ? 'ttRegUp' : 'ttRegDown') : tr({ power: 'ttPower', mains: 'ttMains', slide: 'ttSlide', ball: 'ttBall', lever: 'ttLever', drain: 'ttDrain', push: pick.comp === 'pushG' ? 'ttPushG' : 'ttPushR' }[pick.action]));
   if (pick.kind === 'comp') return info(infoKey(pick.key))?.title;
   if (pick.kind === 'tube') return tr('ttTube', { size: pick.tube.size });
   if (pick.kind === 'freeEnd') return tr('ttFree');
@@ -646,6 +664,7 @@ function handleClick(x, y) {
     return;
   }
 
+  if (pick && pick.kind === 'control' && pick.action === 'push') return;
   // idle
   if (!pick) { ui.close(); return; }
   switch (pick.kind) {
@@ -781,6 +800,7 @@ const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
 const DOWN = new THREE.Vector3(0, -1, 0);
 const OUT_Z = new THREE.Vector3(0, 0, 1);
 function exhaustWorld(where, out) {
+  if (typeof where === 'string' && C[where]) return C[where].exhaustWorld(out);   // gate: push button silencer
   // With the silencer fitted the air leaves at its tip; without it, straight out of the valve's hole
   const p = sim.silencer[where] ? C.valve.exhaustPos[where] : C.valve.portPos[where];
   return C.valve.group.localToWorld(out.copy(p));
@@ -841,7 +861,7 @@ function loop() {
   for (const v of sim.leaks) hiss += sim.p(v.node) * 0.6;
   hiss += sim.drainP * 0.5;
   for (const v of sim.exhaustFlows) {
-    const sil = v.where === 'slide' || sim.silencer[v.where];
+    const sil = typeof v.where === 'string' || sim.silencer[v.where];
     hiss += sim.p(v.node) * (sil ? 0.25 : 0.9);
   }
   hiss += (sim.breatherFlow || 0) * 0.3;
@@ -849,10 +869,12 @@ function loop() {
   for (const ev of sim.events) {
     if (ev.type === 'cutOut') sound.puff(0.7, false, 0.7);
     else if (ev.type === 'exhaust') {
-      const silenced = ev.where === 'slide' ? true : sim.silencer[ev.where];
+      const silenced = ev.where === 'slide' || typeof ev.where === 'string' ? true : sim.silencer[ev.where];
       sound.puff(ev.p / 3, silenced, silenced ? 0.5 : 0.35);
+      if (typeof ev.where === 'string' && C[ev.where]) puffs.burst(exhaustWorld(ev.where, _v1), C[ev.where].exhaustDir, ev.p * 0.3, 6, 1, 0.2);
       if (ev.where === 3 || ev.where === 5) puffs.burst(exhaustWorld(ev.where, _v1), DOWN, ev.p * (silenced ? 0.3 : 1), silenced ? 6 : 12, silenced ? 1 : 1.8, silenced ? 0.2 : 0.35);
     } else if (ev.type === 'cylEnd') sound.clunk();
+    else if (ev.type === 'shift') sound.click();
   }
 
   uiTimer += dt;

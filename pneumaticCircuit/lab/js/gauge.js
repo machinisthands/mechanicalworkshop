@@ -1,6 +1,6 @@
 // പ്രഷർ ഗേജ്: canvas-ൽ വരച്ച ഡയലും സൂചിയും
 import * as THREE from 'three';
-import { M, mesh } from './materials.js';
+import { M, mesh } from './materials.js?v=20261201r';
 
 const PSI_PER_BAR = 14.5038;
 

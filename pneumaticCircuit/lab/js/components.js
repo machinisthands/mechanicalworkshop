@@ -1,8 +1,8 @@
 // എല്ലാ ഉപകരണങ്ങളുടെയും 3D മോഡലുകൾ (അളവ്: സെന്റീമീറ്റർ)
 import * as THREE from 'three';
-import { M, mesh, box, cyl, cylX, cylZ, roundBox, pickable } from './materials.js';
-import { createGauge } from './gauge.js';
-import { Port, label } from './ports.js';
+import { M, mesh, box, cyl, cylX, cylZ, roundBox, pickable } from './materials.js?v=20261201r';
+import { createGauge } from './gauge.js?v=20261201r';
+import { Port, label } from './ports.js?v=20261201r';
 
 // ---------- വർക്ക് ടേബിളും പ്രൊഫൈൽ ബോർഡും ----------
 export function buildBench(scene) {
@@ -422,7 +422,7 @@ export function buildSlideManifold() {
 }
 
 // ---------- 5/2 hand lever valve ----------
-function plateTexture() {
+function plateTexture(pilot = false) {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 160;
   const x = c.getContext('2d');
@@ -430,10 +430,11 @@ function plateTexture() {
   x.strokeStyle = '#e8f2ff'; x.lineWidth = 3; x.strokeRect(6, 6, 500, 148);
   x.fillStyle = '#fff';
   x.font = 'bold 34px sans-serif';
-  x.fillText('5/2  HAND LEVER VALVE', 20, 48);
+  x.fillText(pilot ? '5/2  DOUBLE PILOT VALVE' : '5/2  HAND LEVER VALVE', 20, 48);
   x.font = '24px sans-serif';
-  x.fillText('MAX PR : 10 bar', 230, 90);
-  x.fillText('PORT 1,2,4 : G1/4   3,5 : G1/8', 230, 128);
+  // the double pilot valve's plate as on the trainer's valve (pressure range and port sizes, no brand)
+  x.fillText(pilot ? 'PR RANGE : 2-8 bar' : 'MAX PR : 10 bar', 230, 90);
+  x.fillText(pilot ? 'PORTS 1-5 : G1/8   12,14 : M5' : 'PORT 1,2,4 : G1/4   3,5 : G1/8', 230, 128);
   // ലളിതമായ ചിഹ്നം
   x.strokeStyle = '#fff'; x.lineWidth = 2;
   x.strokeRect(30, 70, 70, 60); x.strokeRect(100, 70, 70, 60);
@@ -629,6 +630,123 @@ export function buildWall() {
     sw.rotation.x = sim.mains ? 0.22 : -0.22;
     indMat.emissive.set(sim.mains ? 0xff2222 : 0x000000);
     indMat.color.set(sim.mains ? 0xff5555 : 0x551111);
+  };
+  return comp;
+}
+
+// ---------- Parking gate: 5/2 double pilot valve ----------
+// Same place, ports and silencers as the lever valve, but no lever: a black pilot head at each end
+// with a small pilot port on top (14 on the left, 12 on the right). Air at 14 changes it over to 1→4,
+// air at 12 back to 1→2; with no air at either it stays where it was (memory).
+export function buildValve52DP() {
+  const g = new THREE.Group();
+  g.position.set(62, 0, -3);
+  const comp = { key: 'valve', group: g, ports: [] };
+  const Y = 28;
+  pickable(g, { kind: 'comp', key: 'valve' });
+
+  g.add(box(7.4, 3.6, 3.0, M.alu, 1.2, Y, 0));
+  g.add(roundBox(2.2, 4.0, 3.5, 0.3, M.black, -3.6, Y, 0));   // pilot head 14
+  g.add(roundBox(2.2, 4.0, 3.5, 0.3, M.black, 6.0, Y, 0));    // pilot head 12
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 2.0), new THREE.MeshStandardMaterial({ map: plateTexture(true), roughness: 0.5 }));
+  plate.position.set(1.2, Y, 1.52);
+  g.add(plate);
+  g.add(box(2, 3, 5.5, M.black, 1.2, Y, -4.2)); // bracket to the board
+  // the spool position shows on two small blue indicator pins (pushed out on the side the spool went to)
+  const pin14 = cylX(0.32, 0.8, M.blue, -4.9, Y + 1.0, 0.9, 12), pin12 = cylX(0.32, 0.8, M.blue, 7.3, Y + 1.0, 0.9, 12);
+  g.add(pin14, pin12);
+
+  comp.ports.push(new Port(g, { id: 'V.1', name: '5/2 valve – Port 1', size: 4, pos: [1.2, Y - 1.8, 0], normal: [0, -1, 0], comp: 'valve', tag: '1' }));
+  comp.ports.push(new Port(g, { id: 'V.2', name: '5/2 valve – Port 2', size: 4, pos: [2.8, Y + 1.8, 0], normal: [0, 1, 0], comp: 'valve', tag: '2' }));
+  comp.ports.push(new Port(g, { id: 'V.4', name: '5/2 valve – Port 4', size: 4, pos: [-0.4, Y + 1.8, 0], normal: [0, 1, 0], comp: 'valve', tag: '4' }));
+  comp.ports.push(new Port(g, { id: 'V.14', name: '5/2 valve – Pilot 14 (opens the gate)', size: 4, pos: [-3.6, Y + 2.0, 0], normal: [0, 1, 0], comp: 'valve', tag: '14', pilot: true }));
+  comp.ports.push(new Port(g, { id: 'V.12', name: '5/2 valve – Pilot 12 (closes the gate)', size: 4, pos: [6.0, Y + 2.0, 0], normal: [0, 1, 0], comp: 'valve', tag: '12', pilot: true }));
+
+  const bronze = new THREE.MeshStandardMaterial({ color: 0xa47a3c, metalness: 0.6, roughness: 0.75 });
+  comp.silencers = {};
+  comp.exhaustPos = {};
+  comp.portPos = {};
+  for (const [num, x] of [[5, -1.0], [3, 3.4]]) {
+    const s = new THREE.Group();
+    s.position.set(x, Y - 1.8, 0);
+    s.add(cyl(0.62, 0.4, M.brass, 0, -0.2, 0, 6));
+    s.add(cyl(0.58, 0.45, M.brass, 0, -0.62, 0, 20));
+    s.add(cyl(0.48, 0.06, bronze, 0, -0.87, 0, 20));
+    pickable(s, { kind: 'comp', key: 'silencer' });
+    g.add(s);
+    comp.silencers[num] = s;
+    g.add(cyl(0.42, 0.1, M.black, x, Y - 1.82, 0, 12));
+    comp.exhaustPos[num] = new THREE.Vector3(x, Y - 2.8, 0);
+    comp.portPos[num] = new THREE.Vector3(x, Y - 2.0, 0);
+  }
+
+  const l = label('E', 'lbl num');
+  l.position.set(1.2, Y + 4.4, 0);
+  g.add(l);
+
+  let s = 0;
+  comp.update = (sim, dt) => {
+    s += ((sim.lever ? 1 : 0) - s) * Math.min(1, dt * 14);
+    pin14.position.x = -4.9 - 0.4 * (1 - s);
+    pin12.position.x = 7.3 + 0.4 * s;
+    comp.silencers[3].visible = sim.silencer[3];
+    comp.silencers[5].visible = sim.silencer[5];
+  };
+  return comp;
+}
+
+// ---------- Parking gate: 3/2 push button valve (green = open, red = close) ----------
+// Spring return, normally closed: only while the button is held is port 1 joined to port 2;
+// let go and port 2 exhausts through the small silencer (port 3) on the side.
+export function buildPushValve(which) {
+  const green = which === 'G';
+  const key = green ? 'pushG' : 'pushR';
+  const g = new THREE.Group();
+  g.position.set(green ? 44 : 80, 0, -3);
+  const comp = { key, group: g, ports: [] };
+  const Y = 15;
+  pickable(g, { kind: 'comp', key });
+
+  // mounting block on the board, valve body, blue name plate on top (no text)
+  g.add(box(5.6, 2.2, 6.2, M.alu, 0, Y - 2.9, -3.0));   // reaches back to the board
+  g.add(box(4.6, 3.4, 3.2, M.alu, 0, Y, 0));
+  g.add(box(3.6, 0.05, 2.0, M.bluePlate, 0, Y + 1.73, 0.2));
+  // black button housing on the front and the coloured button
+  g.add(roundBox(3.8, 3.8, 1.6, 0.3, M.black, 0, Y, 2.4));
+  g.add(cylZ(1.55, 0.6, M.black, 0, Y, 3.4, 32));
+  const btn = new THREE.Group();
+  btn.position.set(0, Y, 3.9);
+  const col = new THREE.MeshStandardMaterial({ color: green ? 0x1f9a4a : 0xd32f2f, roughness: 0.35, metalness: 0.05 });
+  btn.add(cylZ(1.3, 0.9, col, 0, 0, 0.2, 32));
+  pickable(btn, { kind: 'control', action: 'push', comp: key });
+  // a bigger invisible target, so the button is easy to hit with a finger
+  const hit = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 2.5, 16), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  hit.rotation.x = Math.PI / 2;
+  btn.add(hit);
+  g.add(btn);
+
+  // ports 1 (supply) and 2 (out) on top; port 3 exhausts through a silencer on the side
+  comp.ports.push(new Port(g, { id: `P${which}.1`, name: `${green ? 'Green' : 'Red'} push button valve – Port 1 (supply)`, size: 4, pos: [-1.2, Y + 1.7, -0.4], normal: [0, 1, 0], comp: key, tag: '1' }));
+  comp.ports.push(new Port(g, { id: `P${which}.2`, name: `${green ? 'Green' : 'Red'} push button valve – Port 2 (to pilot ${green ? '14' : '12'})`, size: 4, pos: [1.2, Y + 1.7, -0.4], normal: [0, 1, 0], comp: key, tag: '2' }));
+  const sx = green ? -2.3 : 2.3, d = green ? -1 : 1;
+  const sil = new THREE.Group();
+  sil.position.set(sx, Y - 0.6, -0.4);
+  const sc = (r, h, mat, off, seg) => cylX(r, h, mat, d * off, 0, 0, seg);
+  sil.add(sc(0.5, 0.35, M.brass, 0.17, 6));
+  sil.add(sc(0.45, 0.4, M.brass, 0.5, 20));
+  sil.add(sc(0.38, 0.05, new THREE.MeshStandardMaterial({ color: 0xa47a3c, metalness: 0.6, roughness: 0.75 }), 0.72, 20));
+  g.add(sil);
+  comp.exhaustWorld = (out) => g.localToWorld(out.set(sx + d * 0.8, Y - 0.6, -0.4));
+  comp.exhaustDir = new THREE.Vector3(d, 0, 0);
+
+  const l = label(green ? 'G' : 'H', 'lbl num');
+  l.position.set(0, Y + 4.2, 0);
+  g.add(l);
+
+  let push = 0;
+  comp.update = (sim, dt) => {
+    push += ((sim.btn[key] ? 1 : 0) - push) * Math.min(1, dt * 25);
+    btn.position.z = 3.9 - push * 0.45;
   };
   return comp;
 }
