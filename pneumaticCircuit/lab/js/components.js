@@ -652,9 +652,6 @@ export function buildValve52DP() {
   plate.position.set(1.2, Y, 1.52);
   g.add(plate);
   g.add(box(2, 3, 5.5, M.black, 1.2, Y, -4.2)); // bracket to the board
-  // the spool position shows on two small blue indicator pins (pushed out on the side the spool went to)
-  const pin14 = cylX(0.32, 0.8, M.blue, -4.9, Y + 1.0, 0.9, 12), pin12 = cylX(0.32, 0.8, M.blue, 7.3, Y + 1.0, 0.9, 12);
-  g.add(pin14, pin12);
 
   comp.ports.push(new Port(g, { id: 'V.1', name: '5/2 valve – Port 1', size: 4, pos: [1.2, Y - 1.8, 0], normal: [0, -1, 0], comp: 'valve', tag: '1' }));
   comp.ports.push(new Port(g, { id: 'V.2', name: '5/2 valve – Port 2', size: 4, pos: [2.8, Y + 1.8, 0], normal: [0, 1, 0], comp: 'valve', tag: '2' }));
@@ -684,11 +681,7 @@ export function buildValve52DP() {
   l.position.set(1.2, Y + 4.4, 0);
   g.add(l);
 
-  let s = 0;
-  comp.update = (sim, dt) => {
-    s += ((sim.lever ? 1 : 0) - s) * Math.min(1, dt * 14);
-    pin14.position.x = -4.9 - 0.4 * (1 - s);
-    pin12.position.x = 7.3 + 0.4 * s;
+  comp.update = (sim) => {
     comp.silencers[3].visible = sim.silencer[3];
     comp.silencers[5].visible = sim.silencer[5];
   };
@@ -710,7 +703,7 @@ export function buildPushValve(which) {
   // mounting block on the board, valve body, blue name plate on top (no text)
   g.add(box(5.6, 4.4, 4.5, M.alu, 0, Y - 0.6, -3.85));   // bracket behind the body, reaching back to the board
   g.add(box(4.6, 3.4, 3.2, M.alu, 0, Y, 0));
-  g.add(box(3.6, 0.05, 0.9, M.bluePlate, 0, Y + 1.73, 1.05));
+  g.add(box(3.6, 0.05, 2.0, M.bluePlate, 0, Y + 1.73, 0.2));
   // black button housing on the front and the coloured button
   g.add(roundBox(3.8, 3.8, 1.6, 0.3, M.black, 0, Y, 2.4));
   g.add(cylZ(1.55, 0.6, M.black, 0, Y, 3.4, 32));
@@ -725,18 +718,18 @@ export function buildPushValve(which) {
   btn.add(hit);
   g.add(btn);
 
-  // as on the trainer: port 1 (supply) underneath, port 2 (out) on top, and the port 3 silencer on top beside port 2
-  comp.ports.push(new Port(g, { id: `P${which}.1`, name: `${green ? 'Green' : 'Red'} push button valve – Port 1 (supply)`, size: 4, pos: [0, Y - 1.7, 0.4], normal: [0, -1, 0], comp: key, tag: '1' }));
-  comp.ports.push(new Port(g, { id: `P${which}.2`, name: `${green ? 'Green' : 'Red'} push button valve – Port 2 (to pilot ${green ? '14' : '12'})`, size: 4, pos: [-1.0, Y + 1.7, -0.4], normal: [0, 1, 0], comp: key, tag: '2' }));
-  const sx = 1.3, sy = Y + 1.7;
+  // as on the trainer: port 1 (supply) on the left side; port 2 (out) and the port 3 silencer on the right side
+  comp.ports.push(new Port(g, { id: `P${which}.1`, name: `${green ? 'Green' : 'Red'} push button valve – Port 1 (supply)`, size: 4, pos: [-2.3, Y, -0.4], normal: [-1, 0, 0], comp: key, tag: '1' }));
+  comp.ports.push(new Port(g, { id: `P${which}.2`, name: `${green ? 'Green' : 'Red'} push button valve – Port 2 (to pilot ${green ? '14' : '12'})`, size: 4, pos: [2.3, Y + 0.75, -0.4], normal: [1, 0, 0], comp: key, tag: '2' }));
+  const sx = 2.3, sy = Y - 0.85;
   const sil = new THREE.Group();
   sil.position.set(sx, sy, -0.4);
-  sil.add(cyl(0.5, 0.35, M.brass, 0, 0.17, 0, 6));
-  sil.add(cyl(0.45, 0.4, M.brass, 0, 0.5, 0, 20));
-  sil.add(cyl(0.38, 0.05, new THREE.MeshStandardMaterial({ color: 0xa47a3c, metalness: 0.6, roughness: 0.75 }), 0, 0.72, 0, 20));
+  sil.add(cylX(0.5, 0.35, M.brass, 0.17, 0, 0, 6));
+  sil.add(cylX(0.45, 0.4, M.brass, 0.5, 0, 0, 20));
+  sil.add(cylX(0.38, 0.05, new THREE.MeshStandardMaterial({ color: 0xa47a3c, metalness: 0.6, roughness: 0.75 }), 0.72, 0, 0, 20));
   g.add(sil);
-  comp.exhaustWorld = (out) => g.localToWorld(out.set(sx, sy + 0.8, -0.4));
-  comp.exhaustDir = new THREE.Vector3(0, 1, 0);
+  comp.exhaustWorld = (out) => g.localToWorld(out.set(sx + 0.8, sy, -0.4));
+  comp.exhaustDir = new THREE.Vector3(1, 0, 0);
 
   const l = label(green ? 'G' : 'H', 'lbl num');
   l.position.set(0, Y + 4.2, 0);
