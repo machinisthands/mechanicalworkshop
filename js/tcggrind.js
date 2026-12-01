@@ -39,13 +39,13 @@
     // ---- the bar: 10 × 10 × 100 mm; x = length (tip at +x), y = height (top at +5), z = width (cutting side at +5)
     const A = (fig.dataset.tcgGrind || '5 3 4 4 10 8').split(' ').map(Number);   // ASA: back rake, side rake, end relief, side relief, end cutting edge, side cutting edge
     const [AB, AS, RE, RS, CE, CS] = A, tan = (d) => Math.tan(d * Math.PI / 180);
-    const L = 50, XS = 38, H = 5;                                   // tip at x = 50; the ground head (12 mm, as in the 3D model) starts at x = 38
+    const L = 50, XS = 40, H = 5;                                   // tip at x = 50; the rake face is ground over the last 10 mm (as in the 3D model)
     // each face is a plane n·p <= c (in the bar's own frame)
     // right-hand tool, as in the drawing: the side cutting edge is on the z = -5 side
     const FACES = [
       { name: 'Top face', a: ['Back rake ' + AB + '°', 'Side rake ' + AS + '°'], n: [-tan(AB), 1, tan(AS)], c: H - tan(AB) * L - tan(AS) * H },
       { name: 'Side flank', a: ['Side cutting edge ' + CS + '°', 'Side relief ' + RS + '°'], n: [tan(CS), -tan(RS), -1], c: H - H * tan(RS) + tan(CS) * XS },
-      { name: 'End flank', a: ['End cutting edge ' + CE + '°', 'End relief ' + RE + '°'], n: [1, tan(CE), -tan(RE)], c: L - H * tan(CE) - H * tan(RE) },
+      { name: 'End flank', a: ['End cutting edge ' + CE + '°', 'End relief ' + RE + '°'], n: [1, -tan(RE), tan(CE)], c: L - H * tan(CE) - H * tan(RE) },   // end cutting edge seen from the top (x–z), end relief from the side (x–y)
     ];
     FACES.forEach((f) => { const n = new T.Vector3(...f.n); const k = n.length(); f.n = n.divideScalar(k); f.c /= k; });
 
@@ -82,7 +82,9 @@
       const all = poly.flatMap((f) => f.pts), mid = all.reduce((m, q) => m.add(q), new T.Vector3()).divideScalar(all.length || 1);
       for (const f of poly) {
         const fc = f.pts.reduce((m, q) => m.add(q), new T.Vector3()).divideScalar(f.pts.length);
-        const nrm = new T.Vector3().crossVectors(new T.Vector3().subVectors(f.pts[1], f.pts[0]), new T.Vector3().subVectors(f.pts[2], f.pts[0]));
+        // polygon normal by Newell's method (safe when three corners lie in a line)
+        const nrm = new T.Vector3();
+        f.pts.forEach((q, i) => { const r = f.pts[(i + 1) % f.pts.length]; nrm.x += (q.y - r.y) * (q.z + r.z); nrm.y += (q.z - r.z) * (q.x + r.x); nrm.z += (q.x - r.x) * (q.y + r.y); });
         if (nrm.dot(fc.sub(mid)) < 0) f.pts = f.pts.slice().reverse();
         const start = pos.length / 3;
         for (let i = 1; i < f.pts.length - 1; i++) [f.pts[0], f.pts[i], f.pts[i + 1]].forEach((p) => pos.push(p.x, p.y, p.z));
@@ -95,16 +97,24 @@
       return g;
     }
     // how far each plane must start outside the head so that the first pass only just touches it
-    const head0 = box(XS, L);
-    FACES.forEach((f) => { let m = -Infinity; head0.forEach((p) => p.pts.forEach((q) => { m = Math.max(m, f.n.dot(q)); })); f.extra = Math.max(0, m - f.c); });
+    // The bar is two pieces: the shank (x < XS) and the head (x > XS). The rake face is ground only on the head,
+    // which leaves the step behind it; the side and end flanks cut both pieces, so where the side flank meets the
+    // side of the bar the line is inclined (it runs further back at the bottom because of the side relief), as in the model.
+    FACES.forEach((f, i) => {
+      const region = i === 0 ? box(XS, L) : box(-L, L);
+      let m = -Infinity; region.forEach((p) => p.pts.forEach((q) => { m = Math.max(m, f.n.dot(q)); })); f.extra = Math.max(0, m - f.c);
+      // where the wheel works on this face (the middle of the finished face), fixed for the whole cut
+      const capF = clip(region, f.n, f.c, 99).find((p) => p.g === 99);
+      f.mid = capF.pts.reduce((a, q) => a.add(q), new T.Vector3()).divideScalar(capF.pts.length);
+    });
 
-    const steel = new T.MeshStandardMaterial({ color: 0xc3c9d2, metalness: 0.92, roughness: 0.3 });   // high speed steel: bright, slightly bluish silver
-    const ground = new T.MeshStandardMaterial({ color: 0xf0f3f7, metalness: 0.97, roughness: 0.1 });
-    const grinding = new T.MeshStandardMaterial({ color: 0xf3c27a, metalness: 0.9, roughness: 0.2 });
+    const steel = new T.MeshStandardMaterial({ color: 0xaab2bd, metalness: 0.6, roughness: 0.38 });   // high speed steel: bright, slightly bluish silver
+    const ground = new T.MeshStandardMaterial({ color: 0xd9dfe7, metalness: 0.7, roughness: 0.2 });
+    const grinding = new T.MeshStandardMaterial({ color: 0xe9a44f, metalness: 0.25, roughness: 0.45 });   // the face being ground, lit up (not mirror-like, so it reads from every side)
     const tool = new T.Group(); scene.add(tool);
     const inner = new T.Group(); tool.add(inner);
     const pivot = new T.Vector3((XS + L) / 2, 0, 0); inner.position.copy(pivot).negate();   // the bar turns about the middle of the head
-    const shank = new T.Mesh(toGeometry(box(-L, XS), -2), [steel, ground, grinding]); inner.add(shank);
+    const shank = new T.Mesh(new T.BufferGeometry(), [steel, ground, grinding]); inner.add(shank);
     const head = new T.Mesh(new T.BufferGeometry(), [steel, ground, grinding]); inner.add(head);
 
     // wheel head as on our machine: the spindle is horizontal (along x) and the tool is ground on the
@@ -174,12 +184,17 @@
     function pose(t, dt) {
       const k = Math.min(FACES.length, Math.floor(t / FACE)), u = t - k * FACE;
       // depth reached on each face
-      const depth = FACES.map((f, i) => (i < k ? 1 : i > k ? 0 : cl((u - SET - APP) / GR)));
-      let poly = box(XS, L);
-      FACES.forEach((f, i) => { poly = clip(poly, f.n, f.c + (1 - depth[i]) * (f.extra + 0.6), i + 1); });
+      const TOUCH = 0.7;   // after stopping 1 mm away, the wheel first just touches the high point, then cuts in slowly
+      const depth = FACES.map((f, i) => (i < k ? 1 : i > k ? 0 : cl((u - SET - APP - TOUCH) / (GR - TOUCH))));
+      const off = (i) => FACES[i].c + (1 - depth[i]) * (FACES[i].extra + 0.6);
+      let poly = box(XS, L), polyS = box(-L, XS);
+      FACES.forEach((f, i) => { poly = clip(poly, f.n, off(i), i + 1); if (i) polyS = clip(polyS, f.n, off(i), i + 1); });
       const active = k < FACES.length && u > SET ? k + 1 : -9;   // the face being ground, and then shown, is lit up
       const key = depth.map((d) => d.toFixed(3)).join() + k + active;
-      if (key !== lastKey) { head.geometry.dispose(); head.geometry = toGeometry(poly, active); lastKey = key; }
+      if (key !== lastKey) {
+        head.geometry.dispose(); head.geometry = toGeometry(poly, active);
+        shank.geometry.dispose(); shank.geometry = toGeometry(polyS, active); lastKey = key;
+      }
 
       let q, wheelOn = false, grindingNow = false, text, centre = 1;
       if (k >= FACES.length) {                            // finished tool: turn slowly and list the angles
@@ -205,12 +220,15 @@
       // the wheel sits on the face being ground, 1 mm away until the grinding starts, and moves to and fro across it
       wheel.visible = wheelOn;
       if (wheelOn) {
-        const f = FACES[k], g = u - SET, cutNow = poly.find((p) => p.g === k + 1);
-        const local = cutNow ? cutNow.pts.reduce((m, q) => m.add(q), new T.Vector3()).divideScalar(cutNow.pts.length) : new T.Vector3(L - 4, 0, 0).addScaledVector(f.n, f.extra);
-        const pw = inner.localToWorld(local.clone());
-        const gap = g < APP ? 12 * (1 - ease(g / APP)) + 1 : g < APP + GR ? 0 : 1 + 12 * ease((g - APP - GR) / RET);
+        const f = FACES[k], g = u - SET;
+        // the wheel follows the plane being ground: it starts at the highest point and goes down with the cut
+        const local = f.mid.clone().addScaledVector(f.n, (1 - depth[k]) * (f.extra + 0.6));
+        const pw = inner.localToWorld(local);
+        const TOUCH = 0.7;
+        const gap = g < APP ? 11 * (1 - ease(g / APP)) + 1 : g < APP + TOUCH ? 1 - ease((g - APP) / TOUCH) : g < APP + GR ? 0 : 1 + 12 * ease((g - APP - GR) / RET);
         // the periphery touches the face from above; the tool moves to and fro across the width of the wheel
-        wheel.position.set(pw.x + Math.sin(t * 2.4) * (g >= APP && g < APP + GR ? 3 : 0), pw.y + R + gap, pw.z);
+        // on the rake face the wheel keeps to the tip side, clear of the step behind it
+        wheel.position.set(pw.x + (k === 0 ? 3 : 0) + Math.sin(t * 2.4) * (g >= APP + TOUCH && g < APP + GR ? (k === 0 ? 1.5 : 3) : 0), pw.y + R + gap, pw.z);
         contact.copy(pw);
         cup.rotation.y += dt * 25;
       }
