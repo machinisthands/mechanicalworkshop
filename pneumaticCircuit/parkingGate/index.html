@@ -186,30 +186,30 @@
 <h2 id="viva-h">Sample Viva Questions</h2>
 <p class="notes-lead">Tick one answer for each question, then press Submit.</p>
 <form class="viva" novalidate>
-<fieldset class="viva-q" data-answer="1"><legend><span class="viva-n">1.</span> What happens when you let go of a 3/2 push button valve (spring return, normally closed)?</legend>
-<label><input type="radio" name="q1" value="0"> <span>Port 1 stays joined to port 2</span></label>
-<label><input type="radio" name="q1" value="1"> <span>The spring pushes it back and port 2 exhausts through port 3</span></label>
-<label><input type="radio" name="q1" value="2"> <span>The valve locks in the pressed position</span></label>
-<label><input type="radio" name="q1" value="3"> <span>Air comes out of port 1</span></label>
-<p class="viva-why" hidden>A spring return valve goes back by itself: the supply (1) is shut off and the air in port 2 leaves through the exhaust (3).</p></fieldset>
-<fieldset class="viva-q" data-answer="2"><legend><span class="viva-n">2.</span> Why does the gate stay open after the open button is released?</legend>
-<label><input type="radio" name="q2" value="0"> <span>The cylinder spring holds it</span></label>
-<label><input type="radio" name="q2" value="1"> <span>The push button valve stays pressed</span></label>
-<label><input type="radio" name="q2" value="2"> <span>The 5/2 double pilot valve has a memory and stays in its position</span></label>
-<label><input type="radio" name="q2" value="3"> <span>The compressor keeps it open</span></label>
-<p class="viva-why" hidden>A double pilot valve stays where the last pilot signal put it, until air reaches the other pilot.</p></fieldset>
-<fieldset class="viva-q" data-answer="0"><legend><span class="viva-n">3.</span> Air reaches pilot <b>14</b> of the 5/2 valve. Which way does the air go?</legend>
-<label><input type="radio" name="q3" value="0"> <span>1 → 4 (the gate opens)</span></label>
-<label><input type="radio" name="q3" value="1"> <span>1 → 2 (the gate closes)</span></label>
-<label><input type="radio" name="q3" value="2"> <span>4 → 5</span></label>
-<label><input type="radio" name="q3" value="3"> <span>Nowhere – the valve shuts</span></label>
-<p class="viva-why" hidden>The pilot number tells the path it opens: 14 joins 1 to 4, 12 joins 1 to 2.</p></fieldset>
-<fieldset class="viva-q" data-answer="2"><legend><span class="viva-n">4.</span> What happens if both push buttons are pressed together?</legend>
-<label><input type="radio" name="q4" value="0"> <span>The gate opens</span></label>
-<label><input type="radio" name="q4" value="1"> <span>The gate closes</span></label>
-<label><input type="radio" name="q4" value="2"> <span>The valve does not change over – the gate stays as it was</span></label>
-<label><input type="radio" name="q4" value="3"> <span>The safety valve opens</span></label>
-<p class="viva-why" hidden>With air at both pilots the forces balance, so the double pilot valve stays where it was.</p></fieldset>
+<fieldset class="viva-q" data-answer="0"><legend><span class="viva-n">1.</span> What happens when you let go of a push button valve?</legend>
+<label><input type="radio" name="q1" value="0"> <span>A spring pushes it back and the air stops</span></label>
+<label><input type="radio" name="q1" value="1"> <span>It stays pressed</span></label>
+<label><input type="radio" name="q1" value="2"> <span>Air keeps flowing</span></label>
+<label><input type="radio" name="q1" value="3"> <span>The gate closes</span></label>
+<p class="viva-why" hidden>A push button valve works only while it is held: let go, and the spring pushes it back and the air stops.</p></fieldset>
+<fieldset class="viva-q" data-answer="0"><legend><span class="viva-n">2.</span> What do the numbers in a 3/2 valve mean?</legend>
+<label><input type="radio" name="q2" value="0"> <span>3 ports and 2 positions</span></label>
+<label><input type="radio" name="q2" value="1"> <span>3 bar and 2 buttons</span></label>
+<label><input type="radio" name="q2" value="2"> <span>3 positions and 2 ports</span></label>
+<label><input type="radio" name="q2" value="3"> <span>3 mm and 2 mm tubes</span></label>
+<p class="viva-why" hidden>A 3/2 valve has 3 ports and 2 switching positions (pressed and released), drawn as two squares in the symbol.</p></fieldset>
+<fieldset class="viva-q" data-answer="0"><legend><span class="viva-n">3.</span> A pneumatic cylinder is a little springy under load, but a hydraulic cylinder holds firm. Why?</legend>
+<label><input type="radio" name="q3" value="0"> <span>Air can be compressed, but oil hardly compresses</span></label>
+<label><input type="radio" name="q3" value="1"> <span>Oil is heavier than air</span></label>
+<label><input type="radio" name="q3" value="2"> <span>A hydraulic system has no valves</span></label>
+<label><input type="radio" name="q3" value="3"> <span>Air is at a higher pressure than oil</span></label>
+<p class="viva-why" hidden>Air squeezes under load like a spring; oil hardly compresses, so a hydraulic cylinder stays where it is.</p></fieldset>
+<fieldset class="viva-q" data-answer="0"><legend><span class="viva-n">4.</span> Why does the gate stay open after the open button is released?</legend>
+<label><input type="radio" name="q4" value="0"> <span>The 5/2 double pilot valve has a memory and stays in its position</span></label>
+<label><input type="radio" name="q4" value="1"> <span>The cylinder spring holds it</span></label>
+<label><input type="radio" name="q4" value="2"> <span>The push button valve stays pressed</span></label>
+<label><input type="radio" name="q4" value="3"> <span>The compressor keeps it open</span></label>
+<p class="viva-why" hidden>A double pilot valve stays where the last pilot signal put it, until air reaches the other pilot (the close button).</p></fieldset>
 <fieldset class="viva-q" data-answer="1"><legend><span class="viva-n">5.</span> Why is a double acting cylinder used for the gate?</legend>
 <label><input type="radio" name="q5" value="0"> <span>It uses less air</span></label>
 <label><input type="radio" name="q5" value="1"> <span>The gate must be moved by air in both directions – to open and to close</span></label>
