@@ -38,7 +38,17 @@ window.initViewer = function (jsBase) {
   // Reflections: a neutral studio first, then the real workshop photo (HDRI).
   // The photo is fetched after the model, so on slow connections the part appears sooner.
   const pmrem = new T.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new X.RoomEnvironment(), 0.04).texture;
+  let roomEnv = pmrem.fromScene(new X.RoomEnvironment(), 0.04).texture;
+  scene.environment = roomEnv;
+  // When the phone switches to another app the browser drops the 3D context; on return the studio
+  // reflections and the shadow must be made again, or the part looks dark.
+  renderer.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault());
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    if (scene.environment === roomEnv) { roomEnv = new T.PMREMGenerator(renderer).fromScene(new X.RoomEnvironment(), 0.04).texture; scene.environment = roomEnv; }
+    else if (scene.environment) scene.environment.needsUpdate = true;   // the workshop photo: upload it again
+    renderer.shadowMap.needsUpdate = true;
+    if (typeof requestRender === 'function') requestRender(true);
+  });
   let workshopReady = null;
 
   const camera = new T.PerspectiveCamera(35, 1, 0.1, 5000);

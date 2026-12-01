@@ -66,6 +66,9 @@ const startBg = () => (window.requestIdleCallback ? requestIdleCallback(loadWork
 if (document.readyState === 'complete') startBg(); else window.addEventListener('load', startBg, { once: true });
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+// When the phone switches to another app the browser drops the 3D context; make the reflections again on return
+renderer.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault());
+renderer.domElement.addEventListener('webglcontextrestored', () => { scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; });
 
 const camera = new THREE.PerspectiveCamera(38, 1, 1, 2000);
 const controls = new OrbitControls(camera, renderer.domElement);

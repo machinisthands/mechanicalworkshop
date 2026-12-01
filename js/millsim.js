@@ -223,7 +223,11 @@
     lost.addEventListener('click', () => { lost.hidden = true; try { renderer.forceContextRestore(); } catch (e) { /* restored by the browser */ } });
 
     const scene = new T.Scene();
-    scene.environment = new T.PMREMGenerator(renderer).fromScene(new X.RoomEnvironment(), 0.04).texture;
+    // Reflections around the metal. The browser drops them when the phone switches to another app
+    // (WebGL context lost); they are made again when the view comes back, or the bar looks dark.
+    const makeEnv = () => new T.PMREMGenerator(renderer).fromScene(new X.RoomEnvironment(), 0.04).texture;
+    scene.environment = makeEnv();
+    renderer.domElement.addEventListener('webglcontextrestored', () => { scene.environment = makeEnv(); });
     scene.add(new T.HemisphereLight(0xffffff, 0x444444, 1.1));
     const dl = new T.DirectionalLight(0xffffff, 1.3); dl.position.set(40, 80, 60); scene.add(dl);
     // world: x = machine X, y = machine Z (up), z = -machine Y (machine Y goes away from us)
