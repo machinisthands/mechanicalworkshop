@@ -493,6 +493,16 @@ html.sheet-open { overflow: hidden; }
 .edm-list li { margin-bottom: 4px; }
 .edm-list.pn-parts { list-style: decimal; }
 .note-warn + .step-grid { margin-top: 14px; }
+.note-warn-box { padding: 8px 12px; }
+.note-warn-box p { margin: 0 0 6px; }
+.note-warn-box ul { list-style: none; margin: 0; padding: 0; }
+.note-warn-box li { position: relative; padding-left: 1.5em; margin: 6px 0 0; }
+.note-warn-box li::before { content: "⚠"; position: absolute; left: 0; }
+.note-caution { list-style: none; margin: 10px 0 14px; padding: 8px 12px; border-radius: 6px; background: rgba(240, 164, 58, .12); color: #F5C27A; font-size: .9rem; }
+.note-caution li { position: relative; padding-left: 1.5em; margin: 4px 0; }
+.note-caution li::before { content: "⚠"; position: absolute; left: 0; }
+.note-caution b { color: inherit; }
+@media (prefers-color-scheme: light) { .note-caution { color: #8A4B00; background: rgba(240, 164, 58, .14); } }
 .edm-steps li::marker { color: var(--copper); font-weight: 600; }
 .edm-note { margin: 8px 0 0; font-size: .9rem; color: var(--muted); }
 .edm-cards .step-card h4 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.15rem; color: var(--heading); text-transform: none; letter-spacing: normal; }

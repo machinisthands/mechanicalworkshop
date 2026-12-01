@@ -25,7 +25,7 @@ export class Sim {
     this.tankP = 0;
     this.regSet = 3.0;
     this.svOpen = false;
-    this.ballOpen = true;      // ball valve after the tank (red handle): closed = no air leaves the tank
+    this.ballOpen = true;      // main valve after the tank: closed = no air leaves the tank
     this.lever = 0;            // 0: 1→2, 4→5   1: 1→4, 2→3
     this.silencer = { 3: true, 5: true };
     this.cylType = 'double';   // 'double' or 'single' (spring return, rear port only)

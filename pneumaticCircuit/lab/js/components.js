@@ -141,12 +141,12 @@ export function buildCompressor() {
   g.add(cylZ(0.5, 3, M.brass, 12.5, TT + 1.3, 3.5, 12));
   g.add(cylZ(1.3, 0.8, M.black, 12.5, TT + 1.3, 5.2, 24));
 
-  // Air outlet line on the left: tank → ball valve → filter-regulator
+  // Air outlet line on the left: tank → main valve → filter-regulator
   const VY = TT + 6.4, VZ = 8.6;
   g.add(cyl(0.7, 5.6, M.alu, -8.4, TT + 2.8, VZ - 1, 6)); // riser from tank (hex fitting)
   g.add(box(2, 2, 2, M.alu, -8.4, VY, VZ - 1));
-  g.add(cylX(0.75, 4.4, M.alu, -11.6, VY, VZ - 1, 16)); // ball valve body
-  // Ball valve handle: tap to open/close. In line with the pipe = open, across it = closed.
+  g.add(cylX(0.75, 4.4, M.alu, -11.6, VY, VZ - 1, 16)); // main valve body
+  // Main valve handle: tap to open/close. In line with the pipe = open, across it = closed.
   const handle = new THREE.Group();
   handle.position.set(-11.6, VY + 1.1, VZ - 1);
   const grip = box(3.4, 0.5, 0.9, M.red, 1.2, 0, 0);
