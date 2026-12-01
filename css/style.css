@@ -487,6 +487,7 @@ html.sheet-open { overflow: hidden; }
 .edm-steps { padding-left: 1.3em; list-style: decimal; }
 .edm-list { padding-left: 1.2em; list-style: disc; }
 .edm-list li { margin-bottom: 4px; }
+.edm-list.pn-parts { list-style: decimal; }
 .edm-steps li::marker { color: var(--copper); font-weight: 600; }
 .edm-note { margin: 8px 0 0; font-size: .9rem; color: var(--muted); }
 .edm-cards .step-card h4 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.15rem; color: var(--heading); text-transform: none; letter-spacing: normal; }
