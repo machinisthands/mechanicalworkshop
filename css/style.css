@@ -84,7 +84,7 @@ h3 { font-size: 1.25rem; font-weight: 600; }
 p { margin: 0 0 1rem; }
 
 /* Side padding: content max 1120px wide */
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+.wrap { max-width: 1272px; margin: 0 auto; padding: 0 16px; }
 
 /* ==========================================================================
    Header + menu
@@ -117,7 +117,7 @@ p { margin: 0 0 1rem; }
    Banner slideshow
    ========================================================================== */
 
-.banner { position: relative; background: var(--bg); }
+.banner { position: relative; background: var(--bg); max-width: 1272px; margin: 12px auto 0; padding: 0 16px; }
 .banner picture { display: contents; }
 .banner img { display: none; width: 100%; aspect-ratio: 1224 / 386; object-fit: cover; }
 .banner img.on { display: block; }
@@ -159,7 +159,7 @@ p { margin: 0 0 1rem; }
 .job > header { padding-top: .5rem; padding-bottom: .25rem; }
 .job > header + section { padding-top: .75rem; }
 .job .intro p:last-child { margin-bottom: 0; }
-.job > .wrap { max-width: 920px; }
+.job > .wrap { max-width: 1272px; }
 .job .intro { margin-top: .6rem; color: var(--text); }
 .job p { -webkit-hyphens: manual; hyphens: manual; }
 /* Year / semester label: copper, like the eyebrow on the WorldSkills site */
