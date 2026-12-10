@@ -366,3 +366,5 @@ body #tray .tube { gap: 5px; padding: 6px 8px; }
 body #tray .row { gap: 4px; }
 #tray .hist { padding: 5px 9px; }
 @media (max-width: 315px) { body #tray .row { flex-wrap: wrap; } }
+/* Images: no drag, long-press menu or selection */
+img,canvas{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
