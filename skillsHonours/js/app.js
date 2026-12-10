@@ -1,3 +1,4 @@
+if(window.top!==window.self){try{if(window.top.location.origin!==location.origin)throw 0}catch(e){window.top.location.replace(location.href)}}
 /*! IndiaSkills Achievers – TKMCE Mechanical: photo guard + year filter */
 
 {
