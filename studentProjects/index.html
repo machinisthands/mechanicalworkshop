@@ -45,6 +45,7 @@ h1,h2,h3{font-family:inherit;font-weight:700;line-height:1.1;letter-spacing:-.01
 a{color:inherit}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+img,canvas{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -211,7 +212,7 @@ ${work}<path d="M40 162 H380" stroke="#4a5873" stroke-dasharray="10 4 2 4" strok
 <g transform="translate(${tx},190)"><path d="M-6 0 L10 0 L14 12 L-10 12 Z" fill="#efb428"/><rect x="-14" y="12" width="40" height="54" rx="3" fill="#2b3a55"/></g>
 ${nozzle}${fluid}
 <path d="M300 226 H352" stroke="#e2231a" stroke-width="3"/><path d="M352 226 l-9 -5 v10 z" fill="#e2231a"/><text x="300" y="246" font-size="16" fill="#4a5873" font-family="Roboto,system-ui,sans-serif">feed</text></g></svg>`};
-const card=(d,i)=>`<article class="card">${d.photo?`<div class="ph"><img src="../img/studentProjects/${esc(d.photo)}" alt="Photo for ${esc(d.title)}" decoding="async"><span class="tag">${esc(d.section)}</span><span class="no">${fmt(d.date)}</span></div>`:d.ill?`<div class="ph">${ill(d.ill,i)}<span class="tag">${esc(d.section)}</span><span class="no">${fmt(d.date)}</span><span class="cap">${esc(d.note)}</span></div>`:''}
+const card=(d,i)=>`<article class="card">${d.photo?`<div class="ph"><img src="../img/studentProjects/${esc(d.photo)}" alt="Photo for ${esc(d.title)}" loading="lazy" decoding="async" draggable="false"><span class="tag">${esc(d.section)}</span><span class="no">${fmt(d.date)}</span></div>`:d.ill?`<div class="ph">${ill(d.ill,i)}<span class="tag">${esc(d.section)}</span><span class="no">${fmt(d.date)}</span><span class="cap">${esc(d.note)}</span></div>`:''}
 <div class="body"><h3>${esc(d.title)}</h3><div class="who">${d.students.map(esc).join(', ')}</div>
 <div class="work"><b>Work done in the workshop</b>${esc(d.work)}</div>
 <dl><dt>Programme</dt><dd>${esc(d.branch)}${d.sem?', '+esc(d.sem):''}</dd><dt>Approved by</dt><dd>${esc(d.by)}</dd></dl>
@@ -229,6 +230,8 @@ document.getElementById('years').addEventListener('click',e=>{const b=e.target.c
 document.getElementById('q').addEventListener('input',e=>{Q=e.target.value;render()});
 render();
 }
+
+document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('img,picture,canvas,svg image,.banner,.drawing,.a3'))e.preventDefault()});document.addEventListener('dragstart',function(e){if(e.target.tagName==='IMG'||e.target.tagName==='CANVAS')e.preventDefault()});
 </script>
 </body>
 </html>

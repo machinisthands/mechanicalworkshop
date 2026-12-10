@@ -1,4 +1,3 @@
-if(window.top!==window.self){try{if(window.top.location.origin!==location.origin)throw 0}catch(e){window.top.location.replace(location.href)}}
 /*! IndiaSkills Achievers – TKMCE Mechanical: photo guard + year filter */
 
 {
@@ -8,9 +7,10 @@ if(window.top!==window.self){try{if(window.top.location.origin!==location.origin
     try { window.top.location.replace(window.location.href); } catch (_) {}
   }
 
-  // Students' photos: no save menu on right-click / long-press.
-  const guard = (ev) => { if (ev.target.closest('.frame, .who, .card')) ev.preventDefault(); };
+  // All images: no save menu on right-click / long-press, no drag-out.
+  const guard = (ev) => { if (ev.target.closest('img, picture, .frame, .who, .card')) ev.preventDefault(); };
   document.addEventListener('contextmenu', guard);
+  document.addEventListener('dragstart', (ev) => { if (ev.target.tagName === 'IMG') ev.preventDefault(); });
 
   // Year filter for the achiever cards.
   const filters = document.querySelector('.filters');

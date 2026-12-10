@@ -1,3 +1,5 @@
+/* Images and 3D views: no "Save image" menu or drag-out */
+document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('img,picture,canvas,svg image,.banner,.drawing,.a3'))e.preventDefault()});document.addEventListener('dragstart',function(e){if(e.target.tagName==='IMG'||e.target.tagName==='CANVAS')e.preventDefault()});
 // ന്യൂമാറ്റിക് ലാബ് – പ്രധാന ഫയൽ: scene, ഇന്ററാക്ഷൻ, ലൂപ്പ്
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
