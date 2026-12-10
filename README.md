@@ -38,6 +38,7 @@ Pages, styles, scripts, images, models and documents each have one place:
 ├── 1year/<job>/index.html     job pages (latheRook, latheBowl, latheBishop, edmScooter)
 ├── cncLathe/ cncMilling/ cncMillingSub/ toolAndCutterGrinding/   job pages (index.html only)
 ├── skillsHonours/             IndiaSkills achievers page: index.html, own css/style.css (TKMCE colours) and js/app.js; images in img/skillsHonours/
+├── studentProjects/           Student project support page: single index.html (TKMCE colours, inline css/js); photos in img/studentProjects/, logo from img/skillsHonours/
 ├── pneumaticCircuit/          Semester 5: doorOpenClose/ and parkingGate/ job pages; lab/ (3D lab) and circuit/ (2D draw & simulate) are shared by both (?job=door|gate)
 │                              (own css/js/fonts; Three.js 0.170 copied into lab/vendor/three, MIT)
 ├── css/style.css              the only stylesheet (theme colours at the top)
