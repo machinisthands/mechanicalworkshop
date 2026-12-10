@@ -802,3 +802,6 @@ cite {
 .hero .sup{margin-top:12px;font-size:15px}.hero .sup a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 /* Images: no drag, long-press menu or selection */
 img,canvas{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* regional-lq: tiny blurred preview shown until the photo arrives */
+.frame img{background:#dfe6f2 url(data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAAAwBACdASoYAAoAPwFsrU8rJiQiMAgBYCAJYwC06YxEqFdTAUZWLVIsgAAA/LSutl/1LqKWpgKAI108pLO8EcG9XyBKb95kJ3b+HrbUWmpgEKpncApIiGBJNPaC4L/S0FSvmEoAXQCePh9Vu9oxTfb8NPq251h6F/rYK/Wp1+GfRCUE8b/BMC0hkypgAA==) center/cover no-repeat}
+img.pic,.who img,.card img{background:#dfe6f2}

@@ -1,3 +1,5 @@
+/* Images: retry a failed load up to 3 times (slow or patchy mobile data) */
+(function(){function retry(t){var n=+(t.getAttribute('data-retry')||0);if(n>=3)return;t.setAttribute('data-retry',n+1);var s=(t.currentSrc||t.src||'').replace(/[?&]r=\d+$/,'');if(!s)return;setTimeout(function(){t.removeAttribute('srcset');var p=t.parentNode;if(p&&p.tagName==='PICTURE')[].slice.call(p.querySelectorAll('source')).forEach(function(x){p.removeChild(x)});t.src=s+(s.indexOf('?')<0?'?':'&')+'r='+(n+1)},700*(n+1))}document.addEventListener('error',function(e){if(e.target&&e.target.tagName==='IMG')retry(e.target)},true);function sweep(){[].forEach.call(document.images,function(i){if(i.complete&&!i.naturalWidth&&(i.currentSrc||i.getAttribute('src'))&&!i.getAttribute('data-retry'))retry(i)})}sweep();if(document.readyState!=='complete')window.addEventListener('load',sweep)})();
 /*! IndiaSkills Achievers – TKMCE Mechanical: photo guard + year filter */
 
 {
